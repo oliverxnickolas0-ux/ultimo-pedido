@@ -66,7 +66,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04060a;color:var(--
 .tbtn:active{background:rgba(255,77,141,.4)}
 #btnInteract{right:22px;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:104px;height:104px;font-size:14px;
  border-color:rgba(255,77,141,.8);background:rgba(60,10,30,.55)}
-#btnInteract.off{opacity:.35;border-color:rgba(232,228,216,.35);background:rgba(10,14,20,.45)}
+#btnInteract.off{opacity:.62;border-color:rgba(255,77,141,.55);background:rgba(30,8,20,.62);color:#e8e4d8}
 #btnLight{right:142px;bottom:calc(34px + env(safe-area-inset-bottom,0px));width:64px;height:64px}
 #btnDrop{right:148px;bottom:calc(122px + env(safe-area-inset-bottom,0px));width:64px;height:64px;
  border-color:rgba(255,179,201,.75);display:none}
@@ -150,6 +150,24 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
  #prompt{bottom:calc(276px + env(safe-area-inset-bottom,0px))}
  #scrMenu{justify-content:flex-start;padding-top:calc(28px + env(safe-area-inset-top,0px))}
  h1.title{font-size:clamp(32px,10vw,52px)}}
+/* paisagem (celular deitado): cluster de botões inteiro na tela, PEGAR
+   grande no canto inferior direito — nunca fora da tela nem apagado */
+@media (orientation:landscape) and (max-height:540px){
+ #btnInteract{width:92px;height:92px;font-size:15px;
+  right:calc(16px + env(safe-area-inset-right,0px));
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ #btnNote{width:62px;height:62px;right:calc(118px + env(safe-area-inset-right,0px));
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ #btnLight{width:56px;height:56px;right:calc(122px + env(safe-area-inset-right,0px));
+  bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+ #btnDrop{width:62px;height:62px;right:calc(31px + env(safe-area-inset-right,0px));
+  bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+ #btnCrouch{width:58px;height:58px;left:calc(16px + env(safe-area-inset-left,0px));
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ #prompt{bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:14px}
+ #subtitle{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+ #vitals{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ #carry{bottom:calc(116px + env(safe-area-inset-bottom,0px))}}
 #chapterList .cbtn{padding:9px 12px;margin:7px 0;font-size:15px}
 #chapterList .cbtn small{font-size:12px;margin-top:2px}
 </style>
@@ -5185,25 +5203,29 @@ function candidates(){
     " (bônus "+fmt(G.dayGoal?G.dayGoal.bonus:0)+").",5.5);
    G.nextSpawnT=1.8;setObjective();});}
  else if(G.phase==="serve"){
-  var staffSide=G.player.z<-2.5; /* atrás do balcão */
+  /* atrás do balcão (ou encostado nele). Alcance das estações é
+     generoso (1,85 m): com 1,2 m, mirar na pilha do outro lado do
+     corredor não acendia prompt nenhum e o PEGAR "sumia" apagado —
+     foi o print do 4º/5º cliente. A mira (diff) decide entre elas. */
+  var staffSide=G.player.z<-2.35;
   if(staffSide){
-   var pileIt=add(4.02,-3.6,1.2,
+   var pileIt=add(4.02,-3.6,1.85,
     G.trayState==="held"?"Pilha de xícaras (mãos na bandeja)"
     :G.handCup&&!G.handCup.full?"Devolver a xícara pra pilha"
     :G.handCup?"Pilha de xícaras (mão ocupada)":"Pegar xícara vazia na pilha",
     pickEmptyCup);pileIt.aim=1;
    var mc=G.machineCup;
-   var machIt=add(4.85,-3.58,1.2,
+   var machIt=add(4.85,-3.58,1.85,
     mc&&mc.brewing?"Café enchendo na cafeteira..."
     :mc&&mc.done?"Pegar o "+flavor(mc.flavor).name+" pronto"
     :mc?"Escolher o sabor"
     :G.handCup&&!G.handCup.full?"Colocar a xícara na cafeteira"
     :"Cafeteira (pegue uma xícara antes)",
     machineInteract);machIt.aim=1;
-   var sinkIt=add(1.9,-3.62,1.2,G.dirtyCups?"Lavar "+G.dirtyCups+" xícara(s) suja(s) na pia"
+   var sinkIt=add(1.9,-3.62,1.85,G.dirtyCups?"Lavar "+G.dirtyCups+" xícara(s) suja(s) na pia"
     :"Pia (xícaras limpas: "+G.cupStock+")",washCups);sinkIt.aim=1;
    if(G.handCup&&G.handCup.full){
-    var drinkIt=add(4.85,-3.58,1.25,"Beber esse café você mesmo",drinkCoffee);
+    var drinkIt=add(4.85,-3.58,1.85,"Beber esse café você mesmo",drinkCoffee);
     drinkIt.prio=0.65;drinkIt.aim=1;}
    if(G.tray&&G.trayState==="held"){
     /* bandeja na mão atrás do balcão: pousar é A ação — sem precisar
@@ -5212,7 +5234,7 @@ function candidates(){
        bandeja" e nenhum prompt de pousar aparecia olhando pra pilha. */
     var putIt=add(G.player.x,G.player.z,2.5,
      "Pousar a bandeja no balcão",trayInteract);putIt.prio=1.1;}
-   else if(G.tray&&G.trayState==="counter"){var trayIt=add(TRAY_POS.x,TRAY_POS.z,1.35,
+   else if(G.tray&&G.trayState==="counter"){var trayIt=add(TRAY_POS.x,TRAY_POS.z,1.65,
     G.handCup&&G.handCup.full
      ?(G.trayCups.length>=3?"Bandeja cheia (3/3)":"Colocar o café na bandeja ("+G.trayCups.length+"/3)")
      :G.handCup?"Bandeja (mão com xícara vazia)"
@@ -5230,7 +5252,7 @@ function candidates(){
   G.customers.forEach(function(c){
    if(!c.talked&&!c.def.stalker&&(c.state==="waiting"||c.state==="drinking"||
        (c.def.almeida&&c.state==="paying"))){
-    var talkIt=add(c.bx,1.85,1.65,
+    var talkIt=add(c.bx,1.85,1.95,
      c.def.almeida?"Ouvir o Seu Almeida (ele fala demais)"
       :"Conversar — "+c.def.n+" (mesa "+(c.booth+1)+")",
      function(){openDialogue(c);});
@@ -5238,13 +5260,13 @@ function candidates(){
        aparece de verdade (antes o prompt de conversa nunca ganhava) */
     talkIt.prio=carriedFlavors().indexOf(c.def.f)>=0?-0.35:0.55;}
    if(c.state==="waiting")
-    add(c.bx,1.85,1.65,"Entregar café — "+c.def.n+" (mesa "+(c.booth+1)+")",
+    add(c.bx,1.85,1.95,"Entregar café — "+c.def.n+" (mesa "+(c.booth+1)+")",
      function(){deliverCoffee(c);});
    else if(c.state==="drinking")
-    add(c.bx,1.85,1.65,c.def.n+" está tomando o café",
+    add(c.bx,1.85,1.95,c.def.n+" está tomando o café",
      function(){subtitle("Ele toma devagar, olhando pra você.",3.5);});
    else if(c.state==="paying")
-    add(c.bx,1.85,1.75,"Conferir o pagamento — "+c.def.n+" (mesa "+(c.booth+1)+")",
+    add(c.bx,1.85,2.0,"Conferir o pagamento — "+c.def.n+" (mesa "+(c.booth+1)+")",
      function(){openPayment(c);});});
  }
  else if(G.phase==="close"){
@@ -5352,12 +5374,22 @@ function currentInteract(){
    var ang=Math.atan2(-(c.x-G.player.x),-(c.z-G.player.z));
    var diff=Math.abs(((ang-G.player.yaw+Math.PI*3)%(Math.PI*2))-Math.PI);
    if(diff>0.9)return;
-   score=Math.sqrt(d)+diff*0.85-(c.prio||0);}
+   score=Math.sqrt(d)+diff*1.15-(c.prio||0);}
   else score=Math.sqrt(d)-(lookingAt(c.x,c.z,0.55)?0.45:0)-(c.prio||0);
   if(score<bd){bd=score;best=c;}});
  return best;}
-function doInteract(){var c=currentInteract();
- if(c){try{audioInit();}catch(e){}c.fn();setObjective();}}
+var lastNoInteractHint=0;
+function doInteract(){
+ var c=null;
+ try{c=currentInteract();}catch(e){c=null;}
+ if(c){try{audioInit();}catch(e){}
+  try{c.fn();}catch(e){if(!document.querySelector(".screen.show"))G.uiOpen=false;}
+  setObjective();return;}
+ /* apertou PEGAR sem nada mirado: avisa em vez de parecer morto */
+ if(!G.uiOpen&&!G.paused&&G.phase!=="menu"&&!G.ended&&
+    performance.now()-lastNoInteractHint>2500){
+  lastNoInteractHint=performance.now();
+  subtitle("Nada pra pegar aqui. Chega perto e mira no objeto — o botão acende.",3);}}
 
 /* ================= ENTRADA ================= */
 var isTouch=("ontouchstart" in window);
@@ -5908,13 +5940,23 @@ function update(dt,t){
    setTimeout(function(){G.events.stareScare=false;
     var sc2=stalkerCustomer();
     if(sc2){stalker.position.set(sc2.bx,0,3.6);stalker.rotation.y=Math.PI;}},1400);}}
- /* prompt de interação */
+ /* prompt de interação — o botão PEGAR NUNCA some: sempre visível e
+    rotulado; apagado só quer dizer "nada mirado agora". Watchdog: se
+    nenhum modal está na tela, uiOpen não pode ficar preso em true
+    (era um caminho pra interação morrer no meio do turno). */
+ if(G.uiOpen&&!document.querySelector(".screen.show:not(#scrMenu)"))G.uiOpen=false;
+ if(G.phase!=="menu"&&!G.ended){
+  if($("touch").style.display==="none")$("touch").style.display="block";
+  if($("hud").style.display==="none")$("hud").style.display="block";}
  $("btnDrop").style.display=(G.handCup||G.trayState==="held")?"flex":"none";
- var inter=currentInteract(),prompt=$("prompt"),btn=$("btnInteract");
+ var inter=null;
+ try{inter=currentInteract();}catch(e){inter=null;}
+ var prompt=$("prompt"),btn=$("btnInteract");
+ btn.style.display="flex";btn.textContent="PEGAR";
  if(inter){prompt.style.display="block";
   prompt.innerHTML=(isTouch?"":"<b>[E]</b> ")+inter.label;
-  btn.classList.remove("off");btn.textContent="PEGAR";}
- else{prompt.style.display="none";btn.classList.add("off");btn.textContent="···";}
+  btn.classList.remove("off");}
+ else{prompt.style.display="none";btn.classList.add("off");}
  /* câmera */
  if(G.phase==="menu"){
   menuAngle+=dt*0.06;
