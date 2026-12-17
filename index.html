@@ -176,6 +176,16 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
  .cbtn{padding:10px 12px;margin-top:7px;font-size:15px}}
 #chapterList .cbtn{padding:9px 12px;margin:7px 0;font-size:15px}
 #chapterList .cbtn small{font-size:12px;margin-top:2px}
+#chapCodeRow{display:flex;gap:8px;margin-top:4px}
+#chapCode{flex:1;min-width:0;background:rgba(4,6,10,.8);border:1px solid rgba(232,228,216,.4);
+ color:var(--ink);font-family:inherit;font-size:16px;letter-spacing:.14em;text-transform:uppercase;
+ padding:12px;outline:none;user-select:text;-webkit-user-select:text;touch-action:auto}
+#chapCode:focus{border-color:var(--pink)}
+#chapCode::placeholder{color:var(--dim);text-transform:none;letter-spacing:.04em}
+#chapCodeBtn{padding:12px 16px;font-size:15px}
+#chapCodeMsg{min-height:20px;margin-top:12px;font-size:13px}
+#chapCodeMsg.ok{color:var(--mint)}
+#chapCodeMsg.err{color:#ffb3c9}
 </style>
 </head>
 <body>
@@ -262,6 +272,11 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
  <h2>Capítulos</h2>
  <p class="dim">Rejogar um dia já alcançado. Isso <b>não apaga sua campanha</b> — o botão Continuar segue de onde você parou.</p>
  <div id="chapterList"></div>
+ <div id="chapCodeMsg" role="status"></div>
+ <div id="chapCodeRow">
+  <input id="chapCode" type="text" placeholder="Código" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código para desbloquear todos os capítulos">
+  <button class="mbtn" id="chapCodeBtn">Código</button>
+ </div>
  <button class="mbtn" id="chapBack" style="width:100%;margin-top:14px">Voltar</button>
 </div></div>
 
@@ -5532,6 +5547,21 @@ function bindInput(){
   var keepSound=soundMode;G=newState();soundMode=keepSound;syncRadioLight();syncCollectibles();syncBatteries();startDay(1);};
  $("mChapters").onclick=function(){audioInit();SFX.click();openChapters();};
  $("chapBack").onclick=function(){SFX.click();showScreen("scrMenu");refreshMenu();};
+ function tryChapCode(){
+  var msg=$("chapCodeMsg"),code=$("chapCode").value.replace(/\s+/g,"").toUpperCase();
+  if(code==="PARADA47"){
+   unlockChapter(6); /* salva em localStorage: Dias 1–6 liberados, persiste ao reabrir */
+   $("chapCode").value="";
+   openChapters(); /* relista com tudo jogável */
+   msg.className="ok";msg.textContent="Código aceito. Todos os capítulos desbloqueados.";
+   SFX.click();
+  }else{
+   msg.className="err";msg.textContent="Código errado. Nada foi desbloqueado.";
+  }}
+ $("chapCodeBtn").onclick=function(){audioInit();tryChapCode();};
+ $("chapCode").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){e.preventDefault();audioInit();tryChapCode();}
+  e.stopPropagation();}); /* digitar não vaza pras teclas do jogo */
  $("mContinue").onclick=function(){audioInit();SFX.click();
   var s=loadSave();if(!s)return;
   resetWorldVisuals();
