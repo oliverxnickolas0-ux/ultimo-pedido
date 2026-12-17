@@ -52,10 +52,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04060a;color:var(--
 #phone .who{font-size:11px;letter-spacing:.2em;color:var(--mint);text-transform:uppercase}
 #touch{position:fixed;inset:0;z-index:12;display:none}
 #joyZone{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto}
-#joyBase{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid rgba(232,228,216,.35);
- background:rgba(10,14,20,.35);display:none;transform:translate(-50%,-50%)}
+/* base FIXA na viewport: left/top vêm de clientX/clientY (coordenadas da
+   tela). Absolute dentro do joyZone somava o topo da zona e jogava o
+   joystick pra baixo da tela — era o bug do joystick lá embaixo. */
+#joyBase{position:fixed;z-index:13;width:118px;height:118px;border-radius:50%;border:2px solid rgba(232,228,216,.35);
+ background:rgba(10,14,20,.35);display:none;transform:translate(-50%,-50%);pointer-events:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
- background:rgba(232,228,216,.28);border:2px solid rgba(232,228,216,.55);transform:translate(-50%,-50%)}
+ background:rgba(232,228,216,.28);border:2px solid rgba(232,228,216,.55);transform:translate(-50%,-50%);pointer-events:none}
 #lookZone{position:absolute;right:0;top:0;width:54%;height:100%;pointer-events:auto}
 .tbtn{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;
  border-radius:50%;border:2px solid rgba(232,228,216,.5);background:rgba(10,14,20,.55);color:var(--ink);
@@ -69,7 +72,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04060a;color:var(--
  border-color:rgba(255,179,201,.75);display:none}
 #btnLight.on{border-color:#ffe9a3;color:#ffe9a3}
 #btnNote{right:34px;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-color:rgba(255,215,106,.7)}
-#btnCrouch{left:18px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:64px;height:64px;font-size:11px}
+#btnCrouch{left:18px;bottom:calc(198px + env(safe-area-inset-bottom,0px));width:64px;height:64px;font-size:11px}
 #btnCrouch.on{border-color:#ffe9a3;color:#ffe9a3;background:rgba(60,48,10,.55)}
 #vitals{position:absolute;left:12px;bottom:calc(56px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--dim);
  background:rgba(4,6,10,.55);border:1px solid rgba(255,255,255,.12);padding:5px 9px;display:none}
@@ -108,7 +111,8 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
 .nbtn{pointer-events:auto;width:100%;margin-top:12px;background:#3a2c14;color:#f2e8ce;border:1px solid #8a7a52;
  font-family:inherit;font-size:15px;letter-spacing:.08em;padding:12px;cursor:pointer}
 .nbtn:disabled{opacity:.45}
-.choice{width:min(92vw,460px);background:rgba(8,10,14,.95);border:1px solid rgba(255,77,141,.5);padding:20px;text-align:left}
+.choice{width:min(92vw,460px);max-height:88vh;overflow-y:auto;background:rgba(8,10,14,.95);border:1px solid rgba(255,77,141,.5);padding:20px;text-align:left}
+#nbClose,#readClose,#photoClose{position:sticky;bottom:0}
 .choice h2{font-family:Georgia,serif;font-weight:normal;font-size:22px;margin-bottom:10px;color:#f4efe2}
 .choice p{color:#d8d2c2;line-height:1.55;margin-bottom:8px;font-size:15px}
 .choice .warn{color:#ffb3c9}
@@ -143,6 +147,7 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
 #optFsMsg{font-size:13px;color:#ffb3c9;min-height:18px;margin-top:6px}
 #errBox{position:fixed;left:10px;bottom:10px;z-index:60;background:#400;color:#fdd;padding:8px 12px;font-size:13px;display:none;max-width:90vw}
 @media (max-width:640px){#objective{font-size:13px;max-width:62vw}#clock{right:62px;font-size:12px}
+ #prompt{bottom:calc(276px + env(safe-area-inset-bottom,0px))}
  #scrMenu{justify-content:flex-start;padding-top:calc(28px + env(safe-area-inset-top,0px))}
  h1.title{font-size:clamp(32px,10vw,52px)}}
 #chapterList .cbtn{padding:9px 12px;margin:7px 0;font-size:15px}
@@ -624,12 +629,15 @@ function makePanner(pos,ref,rolloff){
  if(pn.positionX){pn.positionX.value=pos[0];pn.positionY.value=pos[1];pn.positionZ.value=pos[2];}
  else pn.setPosition(pos[0],pos[1],pos[2]);
  return pn;}
-function movePanner(pn,pos){if(!pn)return;
- var t=AC.currentTime;
- if(pn.positionX){pn.positionX.setTargetAtTime(pos[0],t,0.08);
-  pn.positionY.setTargetAtTime(pos[1],t,0.08);
-  pn.positionZ.setTargetAtTime(pos[2],t,0.08);}
- else pn.setPosition(pos[0],pos[1],pos[2]);}
+/* áudio NUNCA pode derrubar o jogo: valor não-finito aqui já matou o
+   update inteiro (brew, clientes, prompt) numa exceção por frame. */
+function fin(v,d){return isFinite(v)?v:(d||0);}
+function movePanner(pn,pos){if(!pn||!AC)return;
+ var t=AC.currentTime;if(!isFinite(t))return;
+ if(pn.positionX){pn.positionX.setTargetAtTime(fin(pos[0]),t,0.08);
+  pn.positionY.setTargetAtTime(fin(pos[1],1.5),t,0.08);
+  pn.positionZ.setTargetAtTime(fin(pos[2]),t,0.08);}
+ else pn.setPosition(fin(pos[0]),fin(pos[1],1.5),fin(pos[2]));}
 /* atenuação do modelo inverso — mesma conta do PannerNode, pra medir */
 function posAttenuation(pos,px,py,pz,ref,rolloff){
  var d=Math.hypot(px-pos[0],py-pos[1],pz-pos[2]);
@@ -639,15 +647,16 @@ function updateListener(){
  if(!AC||!AC.listener)return;
  var L=AC.listener,cp=camera.position;
  var f=new THREE.Vector3();camera.getWorldDirection(f);
- if(L.positionX){var t=AC.currentTime;
-  L.positionX.setTargetAtTime(cp.x,t,0.03);
-  L.positionY.setTargetAtTime(cp.y,t,0.03);
-  L.positionZ.setTargetAtTime(cp.z,t,0.03);
-  L.forwardX.setTargetAtTime(f.x,t,0.03);
-  L.forwardY.setTargetAtTime(f.y,t,0.03);
-  L.forwardZ.setTargetAtTime(f.z,t,0.03);
+ if(L.positionX){var t=AC.currentTime;if(!isFinite(t))return;
+  L.positionX.setTargetAtTime(fin(cp.x),t,0.03);
+  L.positionY.setTargetAtTime(fin(cp.y,1.65),t,0.03);
+  L.positionZ.setTargetAtTime(fin(cp.z),t,0.03);
+  L.forwardX.setTargetAtTime(fin(f.x),t,0.03);
+  L.forwardY.setTargetAtTime(fin(f.y),t,0.03);
+  L.forwardZ.setTargetAtTime(fin(f.z,-1),t,0.03);
   L.upX.value=0;L.upY.value=1;L.upZ.value=0;}
- else{L.setPosition(cp.x,cp.y,cp.z);L.setOrientation(f.x,f.y,f.z,0,1,0);}}
+ else{L.setPosition(fin(cp.x),fin(cp.y,1.65),fin(cp.z));
+  L.setOrientation(fin(f.x),fin(f.y),fin(f.z,-1),0,1,0);}}
 /* ganho efetivo medido perto/longe das fontes principais (teste) */
 function audioProbe(){
  var home=G.player.x>20;
@@ -684,13 +693,14 @@ function startLoop(key){
  src.connect(loopGains[key]);src.start();
  loopGains[key]._started=true;audioPlayed[key]=(audioPlayed[key]||0)+1;}
 function setLoopGain(key,val){
- loopTargets[key]=val;
- if(AC&&loopGains[key])loopGains[key].gain.setTargetAtTime(val,AC.currentTime,0.45);}
+ val=fin(val);loopTargets[key]=val;
+ if(AC&&loopGains[key]&&isFinite(AC.currentTime))
+  loopGains[key].gain.setTargetAtTime(val,AC.currentTime,0.45);}
 function playSample(key,gain,opts){
  opts=opts||{};
- if(!AC||soundMode===2)return false;
+ if(!AC||soundMode===2||!isFinite(AC.currentTime))return false;
  if(!audioBuffers[key]){loadSample(key);return false;}
- var t0=AC.currentTime+(opts.delay||0);
+ var t0=AC.currentTime+fin(opts.delay);
  var src=AC.createBufferSource();src.buffer=audioBuffers[key];
  src.playbackRate.value=opts.rate||1;
  var g=AC.createGain(),vol=gain===undefined?0.5:gain;
@@ -715,8 +725,11 @@ function playSample(key,gain,opts){
 function playAny(keys,gain,opts){
  var k=keys[(Math.random()*keys.length)|0];
  return playSample(k,gain,opts);}
-function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();return;}
- try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+function audioInit(){ /* nunca lança: interação não pode depender do som */
+ try{
+ if(AC){if(AC.state==="suspended"||AC.state==="interrupted"){
+   var rp=AC.resume();if(rp&&rp.catch)rp.catch(function(){});}return;}
+ AC=new (window.AudioContext||window.webkitAudioContext)();
  master=AC.createGain();master.gain.value=soundMode===0?0.85:(soundMode===1?0.38:0);
  var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=10;
  comp.attack.value=0.003;comp.release.value=0.24;
@@ -742,23 +755,28 @@ function audioInit(){if(AC){if(AC.state==="suspended")AC.resume();return;}
   else node.connect(master);
   loopGains[key]=gn;loopTargets[key]=0;});
  rainGain=loopGains.rain;radioGain=loopGains.radioStatic;humGain=loopGains.hum;
- Object.keys(AUDIO_FILES).forEach(loadSample);}
+ Object.keys(AUDIO_FILES).forEach(loadSample);
+ }catch(e){AC=null;master=null;}}
 function setSoundMode(m){soundMode=m;
  if(master)master.gain.value=m===0?0.85:(m===1?0.38:0);
  var label="Som: "+["ligado","reduzido","desligado"][m];
  $("mSound").textContent=label;$("pSound").textContent=label;}
-function noiseBurst(dur,freq,type,gain,q,delay,pos){if(!AC||soundMode===2)return;
- var t0=AC.currentTime+(delay||0),src=AC.createBufferSource();src.buffer=AC._noiseBuf;src.loop=true;
- var f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq;f.Q.value=q||0.8;
+function noiseBurst(dur,freq,type,gain,q,delay,pos){
+ if(!AC||soundMode===2||!isFinite(AC.currentTime))return;
+ dur=fin(dur,0.2);gain=fin(gain,0.1);
+ var t0=AC.currentTime+fin(delay),src=AC.createBufferSource();src.buffer=AC._noiseBuf;src.loop=true;
+ var f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=fin(freq,800);f.Q.value=fin(q,0.8)||0.8;
  var g=AC.createGain();g.gain.setValueAtTime(gain,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
  src.connect(f);f.connect(g);
  if(pos){var pn=makePanner(pos,1.4,1);g.connect(pn);pn.connect(master);}
  else g.connect(master);
  src.start(t0);src.stop(t0+dur+0.05);}
-function tone(freq,dur,type,gain,slideTo,delay,pos){if(!AC||soundMode===2)return;
- var t0=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
- o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
- if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
+function tone(freq,dur,type,gain,slideTo,delay,pos){
+ if(!AC||soundMode===2||!isFinite(AC.currentTime))return;
+ dur=fin(dur,0.15);gain=fin(gain,0.05);
+ var t0=AC.currentTime+fin(delay),o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||"sine";o.frequency.setValueAtTime(Math.max(20,fin(freq,440)),t0);
+ if(slideTo&&isFinite(slideTo))o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
  g.gain.setValueAtTime(gain,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
  o.connect(g);
  if(pos){var pn=makePanner(pos,1.3,1);g.connect(pn);pn.connect(master);}
@@ -803,7 +821,8 @@ function updateAudioAmbience(dt,t){
  if(loopFilters.rain){
   var muffle=home?2600:(inDiner&&G.player.z<-1.9)?850:(inDiner&&G.player.z<1)?2400:6500;
   if(G.rainBoostUntil&&t<G.rainBoostUntil)muffle=Math.max(muffle,3200);
-  loopFilters.rain.frequency.setTargetAtTime(muffle,AC.currentTime,0.4);}
+  if(isFinite(AC.currentTime))
+   loopFilters.rain.frequency.setTargetAtTime(fin(muffle,6500),AC.currentTime,0.4);}
  setLoopGain("city",menu?0.16:home?0.10:(G.day>=4?0.08:0.16));
  setLoopGain("basement",inMaze?0.3:(G.phase==="secret"||G.phase==="flee"||G.phase==="sixth")?0.20
   :(inDiner&&G.day>=4)?0.12:(home&&G.day>=5)?0.07:0);
@@ -827,7 +846,8 @@ function updateAudioAmbience(dt,t){
  setLoopGain("drip",home?0.34:0.5);
  if(loopFilters.drip){
   var dripMuffle=(!home&&G.player.x>=-5.9&&!doorState.backTarget)?750:6500;
-  loopFilters.drip.frequency.setTargetAtTime(dripMuffle,AC.currentTime,0.3);}
+  if(isFinite(AC.currentTime))
+   loopFilters.drip.frequency.setTargetAtTime(fin(dripMuffle,6500),AC.currentTime,0.3);}
  /* rádio do balcão POSICIONAL — e DESLIGÁVEL: desligado = mudo de verdade */
  var radio=0;
  if(G.radioOn&&inDiner&&G.phase!=="flee"&&G.phase!=="secret"&&G.phase!=="sixth")
@@ -1990,9 +2010,16 @@ function loadSave(){try{var s=localStorage.getItem(SAVE_KEY);return s?JSON.parse
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 
 /* ---------- UI helpers ---------- */
+var screenOpenedAt=0;
 function showScreen(id){["scrMenu","scrHow","scrCredits","scrPause","scrChapters","scrOptions","scrNote","scrChoice","scrRead","scrPhoto","scrEnd"]
  .forEach(function(s){$(s).classList.toggle("show",s===id);});
- G.uiOpen=!!id&&id!=="scrMenu";}
+ G.uiOpen=!!id&&id!=="scrMenu";
+ if(id)screenOpenedAt=performance.now();}
+/* toque fantasma: PEGAR/BLOCO agem no pointerdown e abrem o modal; o
+   click do MESMO toque cai no botão do modal embaixo do dedo e
+   escolhia sozinho (diálogo respondido, sabor trocado, bloco fechado).
+   Clique nos primeiros 400 ms de um modal é esse fantasma: ignora. */
+function ghostClick(){return performance.now()-screenOpenedAt<400;}
 function subtitle(text,dur){var el=$("subtitle");el.textContent=text;el.style.opacity=1;
  G.subTimer=dur||4;}
 function phoneMsg(text){G.msgQueue.push(text);}
@@ -2168,7 +2195,8 @@ function openChoice(title,bodyHtml,buttons){
  buttons.forEach(function(b){
   var btn=document.createElement("button");btn.className="cbtn";btn.innerHTML=b.label;
   if(b.disabled)btn.disabled=true;
-  btn.onclick=function(){audioInit();SFX.click();b.fn();};
+  btn.onclick=function(){if(ghostClick())return;
+   try{audioInit();SFX.click();}catch(e){}b.fn();};
   box.appendChild(btn);});
  $("brewBar").style.display="none";
  showScreen("scrChoice");}
@@ -3685,8 +3713,8 @@ function setBlur(px,bright){
 function setBloodFx(op){$("bloodFx").style.opacity=clamp(op,0,1);}
 function setSmokeFx(op){$("smokeFx").style.opacity=clamp(op,0,1);}
 function setMuffle(freq){
- if(window.__muffleNode)
-  window.__muffleNode.frequency.setTargetAtTime(freq,AC.currentTime,0.12);}
+ if(window.__muffleNode&&AC&&isFinite(AC.currentTime))
+  window.__muffleNode.frequency.setTargetAtTime(fin(freq,18000),AC.currentTime,0.12);}
 
 /* ---------- sons novos do sexto dia ---------- */
 SFX.gunshot=function(pos){
@@ -5177,9 +5205,15 @@ function candidates(){
    if(G.handCup&&G.handCup.full){
     var drinkIt=add(4.85,-3.58,1.25,"Beber esse café você mesmo",drinkCoffee);
     drinkIt.prio=0.65;drinkIt.aim=1;}
-   if(G.tray){var trayIt=add(TRAY_POS.x,TRAY_POS.z,1.35,
-    G.trayState==="held"?"Pousar a bandeja no balcão"
-    :G.handCup&&G.handCup.full
+   if(G.tray&&G.trayState==="held"){
+    /* bandeja na mão atrás do balcão: pousar é A ação — sem precisar
+       mirar no ponto exato dela. Era aqui que travava: servia o café,
+       voltava com a bandeja vazia na mão, a pilha dizia "mãos na
+       bandeja" e nenhum prompt de pousar aparecia olhando pra pilha. */
+    var putIt=add(G.player.x,G.player.z,2.5,
+     "Pousar a bandeja no balcão",trayInteract);putIt.prio=1.1;}
+   else if(G.tray&&G.trayState==="counter"){var trayIt=add(TRAY_POS.x,TRAY_POS.z,1.35,
+    G.handCup&&G.handCup.full
      ?(G.trayCups.length>=3?"Bandeja cheia (3/3)":"Colocar o café na bandeja ("+G.trayCups.length+"/3)")
      :G.handCup?"Bandeja (mão com xícara vazia)"
      :G.trayCups.length?"Bandeja ("+G.trayCups.length+"/3) — pegar ou tirar um café"
@@ -5190,9 +5224,9 @@ function candidates(){
    :G.trayState==="held"&&carriedFlavors().length?"Despejar os cafés da bandeja no lixo"
    :G.handCup?"Jogar a xícara no lixo":"Lixeira",
    dumpCoffee);
-  if(forgotten)
-   add(forgotten.x,1.85,1.8,"Devolver o "+forgotten.kind+" de "+forgotten.name,
-    returnForgotten);
+  if(forgotten){var forgIt=add(forgotten.x,1.85,1.8,
+    "Devolver o "+forgotten.kind+" de "+forgotten.name,returnForgotten);
+   forgIt.prio=-0.4; /* nunca esconde entregar/pagamento no mesmo booth */}
   G.customers.forEach(function(c){
    if(!c.talked&&!c.def.stalker&&(c.state==="waiting"||c.state==="drinking"||
        (c.def.almeida&&c.state==="paying"))){
@@ -5200,7 +5234,9 @@ function candidates(){
      c.def.almeida?"Ouvir o Seu Almeida (ele fala demais)"
       :"Conversar — "+c.def.n+" (mesa "+(c.booth+1)+")",
      function(){openDialogue(c);});
-    talkIt.prio=c.def.almeida?0.3:-0.35;}
+    /* com o café certo na mão, entregar vence; sem café, conversar
+       aparece de verdade (antes o prompt de conversa nunca ganhava) */
+    talkIt.prio=carriedFlavors().indexOf(c.def.f)>=0?-0.35:0.55;}
    if(c.state==="waiting")
     add(c.bx,1.85,1.65,"Entregar café — "+c.def.n+" (mesa "+(c.booth+1)+")",
      function(){deliverCoffee(c);});
@@ -5320,7 +5356,8 @@ function currentInteract(){
   else score=Math.sqrt(d)-(lookingAt(c.x,c.z,0.55)?0.45:0)-(c.prio||0);
   if(score<bd){bd=score;best=c;}});
  return best;}
-function doInteract(){var c=currentInteract();if(c){audioInit();c.fn();setObjective();}}
+function doInteract(){var c=currentInteract();
+ if(c){try{audioInit();}catch(e){}c.fn();setObjective();}}
 
 /* ================= ENTRADA ================= */
 var isTouch=("ontouchstart" in window);
@@ -5347,29 +5384,42 @@ function bindInput(){
   G.player.yaw-=(x-dragging.x)*0.0042*OPT.sens;
   G.player.pitch=clamp(G.player.pitch-(y-dragging.y)*0.0038*OPT.sens,-1.25,1.25);
   dragging.x=x;dragging.y=y;}
- lookEl.addEventListener("pointerdown",function(e){lookStart(e.clientX,e.clientY,e.pointerId);});
+ lookEl.addEventListener("pointerdown",function(e){
+  if(dragging)return; /* segundo dedo não rouba o olhar do primeiro */
+  lookStart(e.clientX,e.clientY,e.pointerId);});
  window.addEventListener("pointermove",function(e){
   if(dragging&&e.pointerId===dragging.id)lookMove(e.clientX,e.clientY);});
- window.addEventListener("pointerup",function(e){
-  if(dragging&&e.pointerId===dragging.id)dragging=null;});
+ function lookEnd(e){if(dragging&&e.pointerId===dragging.id)dragging=null;}
+ window.addEventListener("pointerup",lookEnd);
+ window.addEventListener("pointercancel",lookEnd);
  /* mouse no desktop: arrastar em qualquer lugar da tela de jogo */
  renderer.domElement.addEventListener("pointerdown",function(e){
   if(!isTouch)lookStart(e.clientX,e.clientY,e.pointerId);});
- /* joystick */
- var joyEl=$("joyZone"),joyId=null,joyCx=0,joyCy=0;
+ /* joystick flutuante: nasce onde o polegar toca, mas o centro VISUAL é
+    limitado à metade inferior esquerda em altura confortável — base
+    inteira na tela, acima da borda/gesture bar e fora dos botões.
+    A origem do movimento é o toque real, então limitar o visual não
+    faz o personagem andar sozinho ao encostar na borda. */
+ var joyEl=$("joyZone"),joyId=null,joyOx=0,joyOy=0;
  joyEl.addEventListener("pointerdown",function(e){
-  joyId=e.pointerId;joyCx=e.clientX;joyCy=e.clientY;
-  var b=$("joyBase");b.style.display="block";b.style.left=joyCx+"px";b.style.top=joyCy+"px";
+  if(joyId!==null)return; /* segundo dedo não rouba o joystick */
+  joyId=e.pointerId;joyOx=e.clientX;joyOy=e.clientY;
+  var W=window.innerWidth,H=window.innerHeight;
+  var cx=clamp(e.clientX,70,Math.max(70,W*0.44));
+  var cy=clamp(e.clientY,H*0.5,Math.max(H*0.5,H-96));
+  var b=$("joyBase");b.style.display="block";b.style.left=cx+"px";b.style.top=cy+"px";
   $("joyKnob").style.transform="translate(-50%,-50%)";});
  window.addEventListener("pointermove",function(e){
   if(e.pointerId!==joyId)return;
-  var dx=e.clientX-joyCx,dy=e.clientY-joyCy,len=Math.hypot(dx,dy),max=52;
+  var dx=e.clientX-joyOx,dy=e.clientY-joyOy,len=Math.hypot(dx,dy),max=52;
   if(len>max){dx=dx/len*max;dy=dy/len*max;}
   G.joy.x=dx/max;G.joy.y=dy/max;
   $("joyKnob").style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";});
  function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;G.joy.x=0;G.joy.y=0;
   $("joyBase").style.display="none";}
  window.addEventListener("pointerup",joyEnd);window.addEventListener("pointercancel",joyEnd);
+ window.addEventListener("blur",function(){joyId=null;dragging=null;
+  G.joy.x=0;G.joy.y=0;$("joyBase").style.display="none";});
  $("btnInteract").addEventListener("pointerdown",function(e){e.preventDefault();audioInit();doInteract();});
  $("btnNote").addEventListener("pointerdown",function(e){e.preventDefault();audioInit();openNotebook();});
  $("btnLight").addEventListener("pointerdown",function(e){e.preventDefault();audioInit();toggleFlash();});
@@ -5419,17 +5469,17 @@ function bindInput(){
    applyFx();syncOptionsUI();SFX.click();};});
  $("optFs").onclick=function(){SFX.click();toggleFullscreen();};
  $("pMenu").onclick=function(){pauseGame(false);toMenu();};
- $("nbClose").onclick=closeNotebook;
- $("nbTray").onclick=function(){
+ $("nbClose").onclick=function(){if(!ghostClick())closeNotebook();};
+ $("nbTray").onclick=function(){if(ghostClick())return;
   if(!G.tray&&G.money>=80){G.money-=80;G.tray=true;G.trayState="counter";SFX.cash();
    subtitle("Bandeja comprada. Ela está sobre o balcão — ponha os cafés nela e pegue com as duas mãos.",5);
    refreshHands();renderNotebook();setObjective();saveGame();}};
- $("nbCups").onclick=function(){
+ $("nbCups").onclick=function(){if(ghostClick())return;
   if(G.money>=15){G.money-=15;G.cupStock+=6;SFX.cash();syncCupPile();
    subtitle("Pacote de xícaras na pilha. Agora são "+G.cupStock+" limpas.",3.5);
    renderNotebook();setObjective();saveGame();}};
- $("readClose").onclick=function(){showScreen(null);setObjective();};
- $("photoClose").onclick=function(){SFX.paper();showScreen(null);setObjective();};
+ $("readClose").onclick=function(){if(ghostClick())return;showScreen(null);setObjective();};
+ $("photoClose").onclick=function(){if(ghostClick())return;SFX.paper();showScreen(null);setObjective();};
  $("endAgain").onclick=function(){audioInit();clearSave();resetWorldVisuals();
   var keepSound=soundMode;G=newState();soundMode=keepSound;syncRadioLight();syncCollectibles();syncBatteries();startDay(1);};
  $("endMenu").onclick=function(){toMenu();};}
@@ -5652,7 +5702,7 @@ function lookingAt(x,z,maxAngle){
 var lastT=performance.now(),menuAngle=0,tvT=0,radioNoteT=0;
 var RADIO_NOTES=[262,330,392,330,294,349,440,349];
 function update(dt,t){
- updateAudioAmbience(dt,t);
+ try{updateAudioAmbience(dt,t);}catch(e){/* som nunca trava o jogo */}
  /* momento do booth (dia 5): 2,1 s sentado olhando pra si mesmo */
  if(G.boothMoment){
   if(rafaDouble){poseStand(rafaDouble,t,false);
