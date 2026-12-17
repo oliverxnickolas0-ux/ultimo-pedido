@@ -23,7 +23,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#04060a;color:var(--
 #smokeFx{background:radial-gradient(ellipse at center,rgba(120,118,112,.35) 20%,rgba(52,50,48,.94) 100%);opacity:0;z-index:7}
 #grain{position:fixed;inset:0;width:100%;height:100%;opacity:.07;z-index:8;pointer-events:none;image-rendering:pixelated}
 #fade{background:#000;opacity:1;z-index:40;transition:opacity .9s ease}
-#glitch{z-index:41;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,77,141,.28) 0 3px,rgba(0,255,255,.2) 3px 5px,transparent 5px 9px);mix-blend-mode:screen}
+#glitch{z-index:41;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,77,141,.13) 0 3px,rgba(0,255,255,.09) 3px 5px,transparent 5px 9px);mix-blend-mode:screen}
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none}
 #objective{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;max-width:min(70vw,420px);
  background:rgba(4,6,10,.66);border:1px solid rgba(159,216,201,.35);border-left:3px solid var(--pink);
@@ -99,9 +99,11 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
 .panel h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:.1em;font-size:24px;margin-bottom:12px;color:#f4efe2}
 .panel p{margin-bottom:10px;color:#d8d2c2}
 .panel .dim{color:var(--dim);font-size:13px}
-#notebook{background:linear-gradient(180deg,#efe4c6,#e2d3ac);color:#2c2416;border:1px solid #8a7a52;
+#notebook{display:flex;flex-direction:column;background:linear-gradient(180deg,#efe4c6,#e2d3ac);color:#2c2416;border:1px solid #8a7a52;
  box-shadow:0 18px 50px rgba(0,0,0,.7);transform:rotate(-.6deg)}
-#notebook h2{color:#3a2c14;font-family:"Courier New",monospace;font-size:20px;letter-spacing:.06em}
+#nbBody{overflow-y:auto;min-height:0;flex:1 1 auto}
+ #notebook .nbtn{flex:0 0 auto}
+ #notebook h2{color:#3a2c14;font-family:"Courier New",monospace;font-size:20px;letter-spacing:.06em}
 #notebook p{color:#3a2f1c}
 #notebook .rule{border-top:1px dashed #9a8658;margin:10px 0}
 #notebook .order{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #b3a075;font-size:14px}
@@ -239,7 +241,7 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
  <p><b>Clientes:</b> converse com eles (educado, seco ou curioso) — muda gorjeta, reputação e o que contam sobre a Parada 47. Quem sai satisfeito vira <b>cliente fiel</b> e volta pedindo mais. Cada dia tem um <b>objetivo com bônus</b> no bloco, e há <b>colecionáveis</b> escondidos na casa e no diner.</p>
  <p><b>Seu Almeida:</b> nos dois primeiros dias, um senhor simpático senta no booth do fundo e <b>fala demais</b> — quer saber seu nome inteiro, onde você mora, se mora sozinho. Você pode <b>contar a verdade, mentir ou cortar o assunto</b>. Ele guarda tudo. E usa depois.</p>
  <p><b>Sobrevivência:</b> a <b>lanterna tem pilha</b> (ache pilhas na casa e no diner; fraca, ela pisca e morre). Você pode <b>trancar a porta</b> na mão e <b>olhar pelo vidro</b> antes de abrir. <b>Agache</b> (botão AGACHAR ou tecla C) pra olhar embaixo das mesas. Um <b>café pra você</b> tira o cansaço — café demais dispara o coração. E no fim do dia, <b>anote no bloco</b> o que aconteceu: quem anota tudo enxerga o padrão.</p>
- <p><b>Sexto dia:</b> o contrato era de cinco. Se você voltar no sexto, destrancar a loja não vai ser como nos outros dias. Quando mandarem você correr, <b>corre</b> — e procura galão de gasolina e isqueiro antes de abrir qualquer porta de saída.</p>
+ <p><b>Sexto dia:</b> o contrato era de cinco. Se você voltar no sexto, destrancar a loja não vai ser como nos outros dias. Quando mandarem você correr, <b>corre</b> — e dá pra <b>comprar um isqueiro no bloco (R$ 25)</b> em qualquer dia e ele fica no seu bolso; lá dentro procura galão de gasolina antes de abrir a saída — e sair sem queimar também é sair, mas ele vem atrás. No labirinto ele só enxerga o que está <b>na frente dele</b> — dá pra <b>se esconder nos armários</b> e olhar pelas frestas, mas se ele vir você entrar, arranca a porta.</p>
 <p class="dim">Celular: joystick pra andar, arraste pra olhar, botão grande pra interagir, BLOCO abre as anotações.<br>PC: WASD, arraste o mouse pra olhar, E interage, Tab/B bloco, F lanterna, C agacha, Esc pausa.</p>
  <button class="mbtn" id="howBack" style="width:100%">Voltar</button>
 </div></div>
@@ -311,6 +313,7 @@ h1.title .pink{color:var(--pink);text-shadow:0 0 26px rgba(255,77,141,.95)}
  <div id="nbBody"></div>
  <button class="nbtn" id="nbTray">Comprar bandeja — R$ 80 (leva 3 xícaras)</button>
  <button class="nbtn" id="nbCups">Comprar pacote de xícaras — R$ 15 (+6)</button>
+  <button class="nbtn" id="nbLighter">Comprar isqueiro — R$ 25 (fica no bolso)</button>
  <button class="nbtn" id="nbClose">Fechar o bloco</button>
 </div></div>
 
@@ -544,35 +547,73 @@ function drawPhoto(g,day){
  g.fillText("PARADA 47 — 19??",186,138);}
 function faceTex(skin,hair,opts){opts=opts||{};
  return canvasTex(64,64,function(g,w,h){g.fillStyle=skin;g.fillRect(0,0,w,h);noiseOver(g,w,h,260,.09);
-  g.fillStyle=hair;g.fillRect(0,0,w,opts.bald?5:15);g.fillRect(0,0,6,26);g.fillRect(w-6,0,6,26);
   var ey=opts.eyeY||28;
-  if(opts.darkEyes){g.fillStyle="#050505";g.beginPath();g.arc(20,ey,6,0,7);g.arc(44,ey,6,0,7);g.fill();}
+  if(opts.hollow){ /* rosto de cera afundado: órbitas fundas, bochechas ocas,
+                      boca-fenda. NADA de sorriso, nada de olhinho redondo. */
+   var grad=g.createLinearGradient(0,0,w,0);
+   grad.addColorStop(0,"rgba(0,0,0,.55)");grad.addColorStop(0.32,"rgba(0,0,0,.08)");
+   grad.addColorStop(0.62,"rgba(255,190,205,.10)");grad.addColorStop(1,"rgba(0,0,0,.62)");
+   g.fillStyle=grad;g.fillRect(0,0,w,h);
+   /* testa pesada + sobrancelha afundada */
+   g.fillStyle="rgba(0,0,0,.5)";g.fillRect(6,ey-13,52,7);
+   /* órbitas: buracos verticais fundos, com um fio de luz no fundo */
+   [19,45].forEach(function(cx){
+    g.fillStyle="#020202";g.beginPath();
+    g.ellipse(cx,ey+1,7.5,10.5,0,0,7);g.fill();
+    g.fillStyle="rgba(0,0,0,.85)";g.beginPath();
+    g.ellipse(cx,ey+3,5.5,8,0,0,7);g.fill();
+    g.fillStyle="rgba(255,120,160,.75)";g.fillRect(cx-1,ey-2,2,2); /* neon no fundo do olho */
+    g.fillStyle="rgba(30,8,12,.8)";g.fillRect(cx-2,ey+9,4,13);}); /* lágrima escura */
+   /* nariz só uma sombra torta */
+   g.fillStyle="rgba(0,0,0,.45)";g.fillRect(30,ey+5,3,11);g.fillRect(27,ey+15,9,3);
+   /* bochechas ocas */
+   g.fillStyle="rgba(0,0,0,.42)";
+   g.beginPath();g.moveTo(4,ey+8);g.lineTo(20,ey+16);g.lineTo(7,52);g.fill();
+   g.beginPath();g.moveTo(60,ey+8);g.lineTo(44,ey+16);g.lineTo(57,52);g.fill();
+   /* boca: fenda vertical costurada por uma linha rasgada */
+   g.fillStyle="#0a0206";g.fillRect(29,45,6,17);
+   g.fillRect(15,52,34,4);
+   g.fillStyle="rgba(200,190,165,.8)";
+   for(var ti=0;ti<5;ti++)g.fillRect(21+ti*5,50,2,3);
+   g.fillStyle="rgba(90,6,14,.75)";g.fillRect(29,58,6,6);
+  }else if(opts.darkEyes){g.fillStyle="#050505";g.beginPath();
+   g.ellipse(20,ey,5.5,8,0,0,7);g.ellipse(44,ey,5.5,8,0,0,7);g.fill();
+   g.fillStyle="rgba(0,0,0,.4)";g.fillRect(10,ey-10,44,5);}
   else{g.fillStyle="#f0ead8";g.fillRect(14,ey-3,12,6);g.fillRect(38,ey-3,12,6);
    g.fillStyle="#181410";g.fillRect(18,ey-2,4,4);g.fillRect(42,ey-2,4,4);
-   g.fillStyle="rgba(60,40,30,.7)";g.fillRect(13,ey-8,14,3);g.fillRect(37,ey-8,14,3);}
-  g.fillStyle="rgba(120,80,60,.55)";g.fillRect(30,ey+6,4,9);
-  if(opts.longMouth){g.fillStyle="#2a0e12";g.fillRect(20,50,24,4);g.fillRect(20,50,3,8);g.fillRect(41,50,3,8);}
-  else if(opts.smile){g.strokeStyle="#4a2018";g.lineWidth=3;g.beginPath();g.arc(32,46,11,0.25,Math.PI-0.25);g.stroke();}
-  else{g.fillStyle="#6e3a30";g.fillRect(24,50,16,3);}
+   g.fillStyle="rgba(60,40,30,.7)";g.fillRect(13,ey-8,14,3);g.fillRect(37,ey-8,14,3);
+   g.fillStyle="rgba(120,80,60,.55)";g.fillRect(30,ey+6,4,9);}
+  if(!opts.hollow){
+   if(opts.longMouth){g.fillStyle="#2a0e12";g.fillRect(18,49,28,4);g.fillRect(18,49,3,9);g.fillRect(43,49,3,9);}
+   else if(opts.smile){g.strokeStyle="#4a2018";g.lineWidth=3;g.beginPath();g.arc(32,46,11,0.25,Math.PI-0.25);g.stroke();}
+   else{g.fillStyle="#6e3a30";g.fillRect(24,50,16,3);}}
   if(opts.beard){g.fillStyle=hair;g.fillRect(12,44,40,20);g.fillStyle="#6e3a30";g.fillRect(25,50,14,3);}
   if(opts.teeth){ /* boca rasgada, dentes afiados demais */
    g.fillStyle="#16040a";g.fillRect(13,44,38,17);
    g.fillStyle="#e8e2cc";
-   for(var ti=0;ti<7;ti++){var tx=14+ti*5.4;
-    g.beginPath();g.moveTo(tx,44);g.lineTo(tx+4.6,44);g.lineTo(tx+2.3,44+7+((ti*37)%6));g.fill();
-    g.beginPath();g.moveTo(tx,61);g.lineTo(tx+4.6,61);g.lineTo(tx+2.3,61-6-((ti*53)%5));g.fill();}
+   for(var tj=0;tj<7;tj++){var tx=14+tj*5.4;
+    g.beginPath();g.moveTo(tx,44);g.lineTo(tx+4.6,44);g.lineTo(tx+2.3,44+7+((tj*37)%6));g.fill();
+    g.beginPath();g.moveTo(tx,61);g.lineTo(tx+4.6,61);g.lineTo(tx+2.3,61-6-((tj*53)%5));g.fill();}
    g.fillStyle="rgba(120,10,20,.85)";g.fillRect(13,58,38,3);}
   if(opts.extraEyes){ /* olhos onde não deviam estar */
    g.fillStyle="#050505";
-   g.beginPath();g.arc(32,17,4.5,0,7);g.fill();
-   g.beginPath();g.arc(11,40,3.6,0,7);g.fill();
-   g.beginPath();g.arc(54,37,3.2,0,7);g.fill();
-   g.fillStyle="#d8d2bc";g.fillRect(31,16,2,2);g.fillRect(10,39,2,2);}
+   g.beginPath();g.ellipse(32,17,4,6,0,0,7);g.fill();
+   g.beginPath();g.ellipse(11,40,3.2,5,0,0,7);g.fill();
+   g.beginPath();g.ellipse(54,37,2.8,4.4,0,0,7);g.fill();
+   g.fillStyle="rgba(255,120,160,.7)";g.fillRect(31,15,2,2);g.fillRect(10,38,2,2);}
   if(opts.bloodFace){
    g.fillStyle="rgba(110,8,18,.8)";
    g.fillRect(17,ey+4,4,20);g.fillRect(41,ey+4,3,15);
    g.fillRect(24,56,16,8);g.fillRect(8,30,5,12);g.fillRect(50,24,6,16);}
-  if(opts.wax){g.fillStyle="rgba(240,235,210,.35)";g.fillRect(8,16,10,44);g.fillRect(46,20,8,36);}});}
+  /* cabelo: topo + laterais; molhado = mechas escorrendo pelo rosto */
+  g.fillStyle=hair;g.fillRect(0,0,w,opts.bald?5:13);
+  if(opts.wet){
+   for(var wi=0;wi<9;wi++){var wx=2+wi*7+((wi*29)%4);
+    g.fillRect(wx,0,2,12+((wi*37)%8));}
+   g.fillStyle="rgba(0,0,0,.35)";
+   for(var wj=0;wj<7;wj++)g.fillRect(6+wj*9,14,2,26+((wj*41)%18));
+  }else{g.fillRect(0,0,6,26);g.fillRect(w-6,0,6,26);}
+  if(opts.wax){g.fillStyle="rgba(240,235,210,.16)";g.fillRect(10,16,7,44);g.fillRect(48,20,6,36);}});}
 function lam(map,color){return psx(new THREE.MeshLambertMaterial({map:map||null,color:color===undefined?0xffffff:color}))}
 var MAT={mint:lam(TEX.mint),cream:lam(TEX.cream),wallpaper:lam(TEX.wallpaper),ceil:lam(TEX.ceil),
  counterFront:lam(TEX.counterFront),formica:lam(TEX.formica),wood:lam(TEX.wood),asphalt:lam(TEX.asphalt),
@@ -595,6 +636,10 @@ var ceilLights=[];
  var L=new THREE.PointLight(0xffd9a8,14,11,1.9);L.position.set(p[0],2.25,p[1]);scene.add(L);ceilLights.push(L);});
 var neonLight=new THREE.PointLight(0xff4d8d,0,8,1.8);neonLight.position.set(-3,1.8,3.2);scene.add(neonLight);
 var streetLight=new THREE.PointLight(0x9fc4e8,7,14,1.8);streetLight.position.set(-2,3.4,8.5);scene.add(streetLight);
+var observerLight=new THREE.PointLight(0xff4d8d,0,5.5,1.7);
+observerLight.position.set(-5.0,1.25,5.7);scene.add(observerLight);
+var observerCold=new THREE.PointLight(0x8fb6d8,0,6,1.8);
+observerCold.position.set(-2.15,2.35,5.9);scene.add(observerCold);
 var exitLight=new THREE.PointLight(0xff2a3c,2.2,4.5,2);exitLight.position.set(-5.6,2.1,-3);scene.add(exitLight);
 var bathLightD=new THREE.PointLight(0xcfe0d8,5,6,1.8);bathLightD.position.set(-7.1,2.2,-3);scene.add(bathLightD);
 var homeLight=new THREE.PointLight(0xffd9a8,11,10,1.8);homeLight.position.set(hx(-0.5),2.25,hz(0));scene.add(homeLight);
@@ -1032,10 +1077,10 @@ function buildDiner(){
  place("Wall_Tile_Plain",-7.1,0,-4,0);place("Wall_Tile_Plain",-8.2,0,-3,Math.PI/2);
  place("Wall_Tile_Plain",-7.1,0,-2,Math.PI);
  box(2.4,0.1,2.4,MAT.ceil,-7.1,2.5,-3);
- place("Toilet",-7.85,0,-3.55,Math.PI/2);
- place("Sink_Pedestal",-7.85,0,-2.45,Math.PI/2);
- var mirD=place("Mirror_Cracked",-8.12,1.15,-2.45,Math.PI/2);
- place("Bucket",-6.55,0,-3.6);
+ window.__bathProps=[place("Toilet",-7.85,0,-3.55,Math.PI/2),
+  place("Sink_Pedestal",-7.85,0,-2.45,Math.PI/2),
+  place("Mirror_Cracked",-8.12,1.15,-2.45,Math.PI/2),
+  place("Bucket",-6.55,0,-3.6)];
  collide(-8.2,-7.45,-3.85,-3.25);collide(-8.2,-7.5,-2.75,-2.15);
  box(0.42,0.015,0.58,lam(TEX.paper,0xd8cba8),-7.0,0.02,-2.45,0.4); /* folha rente ao chão */
  box(0.3,0.015,0.4,lam(TEX.paper,0xcabfa0),-6.72,0.02,-3.28,-0.3); /* outra, no canto */
@@ -1046,7 +1091,31 @@ function buildDiner(){
   box(0.07,1.36,0.1,MAT.darkMetal,cx,1.4,4);
   box(2,0.08,0.14,MAT.darkMetal,cx,2.06,4);box(2,0.08,0.14,MAT.darkMetal,cx,0.74,4);
   var gl=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.3),MAT.glass);
-  gl.position.set(cx,1.4,4);gl.rotation.y=Math.PI;scene.add(gl);windowGlass[cx]=gl;});
+  gl.position.set(cx,1.4,4);gl.rotation.y=Math.PI;scene.add(gl);windowGlass[cx]=gl;
+  /* chuva escorrendo + condensação por dentro: ele fica atrás disso */
+  var rainGlassTex=canvasTex(128,96,function(g2,w2,h2){
+   g2.clearRect(0,0,w2,h2);
+   var fog=g2.createLinearGradient(0,h2,0,0);
+   fog.addColorStop(0,"rgba(190,215,225,.17)");fog.addColorStop(0.55,"rgba(190,215,225,.05)");
+   fog.addColorStop(1,"rgba(190,215,225,.09)");
+   g2.fillStyle=fog;g2.fillRect(0,0,w2,h2);
+   for(var d=0;d<110;d++){var dx=(d*53)%w2,dy=(d*37)%h2;
+    g2.fillStyle="rgba(220,240,250,"+(0.12+((d*29)%40)/160)+")";
+    g2.fillRect(dx,dy,1,1+((d*17)%4));}
+   for(var st=0;st<13;st++){var sx=(st*41+9)%w2;
+    g2.fillStyle="rgba(215,238,248,.26)";g2.fillRect(sx,(st*23)%40,1,30+((st*31)%40));}
+   if(cx===-5){ /* marca de mão espalmada do lado de fora, escorrendo */
+    g2.fillStyle="rgba(5,8,11,.62)";
+    g2.beginPath();g2.ellipse(26,64,10,13,0.15,0,7);g2.fill();
+    for(var fg=0;fg<5;fg++){g2.beginPath();
+     g2.ellipse(14+fg*6,44-((fg*13)%7),2.6,11-(fg===0||fg===4?4:0),(fg-2)*0.15,0,7);g2.fill();}
+    g2.fillStyle="rgba(215,238,248,.3)";
+    for(var dr=0;dr<5;dr++)g2.fillRect(15+dr*5,75,1,16+dr*3);}});
+  var rainGlass=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.3),
+   psx(new THREE.MeshBasicMaterial({map:rainGlassTex,transparent:true,
+    depthWrite:false,side:THREE.DoubleSide})));
+  rainGlass.position.set(cx,1.4,3.982);rainGlass.rotation.y=Math.PI;
+  scene.add(rainGlass);});
  place("Wall_Diner",1,0,4,Math.PI);place("Wall_Diner",5,0,4,Math.PI);
  box(0.55,2.5,0.12,MAT.cream,2.27,1.25,4);box(0.55,2.5,0.12,MAT.cream,3.73,1.25,4);
  box(1.0,0.5,0.12,MAT.cream,3,2.25,4);
@@ -1679,74 +1748,147 @@ function buildPerson(o){
  var hairMat=lam(null,new THREE.Color(o.hair||"#241a12").getHex());
  var g=new THREE.Group();
  var hips=new THREE.Group();hips.position.y=0.92;g.add(hips);
- var torsoLen=o.longTorso?0.72:0.58;
- var torso=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.30:0.44,torsoLen,o.thin?0.19:0.26),shirtMat);
+ var torsoLen=o.torsoLen||(o.longTorso?0.72:0.58);
+ var torsoW=o.thin?0.30:0.44,torsoD=o.thin?0.19:0.26;
+ var torso=new THREE.Mesh(new THREE.BoxGeometry(torsoW,torsoLen,torsoD),shirtMat);
  torso.position.y=torsoLen/2;hips.add(torso);
+ if(o.thin){ /* peito estreito + costelas marcando a roupa: corpo, não caixa */
+  var chest=new THREE.Mesh(new THREE.BoxGeometry(torsoW*0.92,torsoLen*0.42,torsoD*1.08),shirtMat);
+  chest.position.set(0,torsoLen*0.76,0.012);hips.add(chest);
+  var ribMat=lam(null,0x0a0a0e);
+  for(var rb=0;rb<4;rb++){
+   var rib=new THREE.Mesh(new THREE.BoxGeometry(torsoW*0.78,0.018,0.014),ribMat);
+   rib.position.set(0,torsoLen*(0.34+rb*0.13),torsoD/2+0.012);hips.add(rib);}
+  /* ombros conectados ao tronco (trapézio caído) */
+  [-1,1].forEach(function(side){
+   var trap=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.07,torsoD*0.9),shirtMat);
+   trap.position.set(side*(torsoW/2+0.015),torsoLen-0.045,0);
+   trap.rotation.z=side*-0.38;hips.add(trap);});}
  if(o.apron){var ap=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.5,0.03),MAT.white);
   ap.position.set(0,0.26,0.15);hips.add(ap);}
- /* cabeça */
- var neckLen=o.longNeck?0.3:0.08;
- var neck=new THREE.Group();neck.position.y=torsoLen+neckLen*0.4;hips.add(neck);
- var neckM=new THREE.Mesh(new THREE.BoxGeometry(0.13,neckLen+0.1,0.13),skinMat);
- neckM.position.y=neckLen/2-0.04;neck.add(neckM);
- var headG=new THREE.Group();headG.position.y=neckLen+0.14;neck.add(headG);
+ /* pescoço CONECTADO: base dentro do tronco, topo dentro da cabeça */
+ var neckLen=o.neckLen!==undefined?o.neckLen:(o.longNeck?0.3:0.08);
+ var headW=o.headW||(o.thin?0.26:0.3),headH=o.headH||(o.longHead?0.46:0.36),
+     headD=o.headD||(o.thin?0.27:0.3);
+ var neck=new THREE.Group();neck.position.y=torsoLen-0.03;hips.add(neck);
+ var neckM=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.095:0.13,neckLen+0.12,o.thin?0.095:0.13),skinMat);
+ neckM.position.y=neckLen/2;neck.add(neckM);
+ if(o.thin){ /* garganta / tendões */
+  [-1,1].forEach(function(side){
+   var tendon=new THREE.Mesh(new THREE.BoxGeometry(0.022,neckLen+0.06,0.022),skinMat);
+   tendon.position.set(side*0.045,neckLen/2,0.045);tendon.rotation.z=side*0.12;neck.add(tendon);});}
+ var headG=new THREE.Group();headG.position.y=neckLen+headH/2-0.02;neck.add(headG);
  var face=faceTex(o.skin||"#c9a888",o.hair||"#241a12",o.face||{});
  var headMats=[skinMat,skinMat,hairMat,skinMat,lam(face),skinMat];
- var head=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.26:0.3,o.longHead?0.46:0.36,o.thin?0.27:0.3),headMats);
+ var head=new THREE.Mesh(new THREE.BoxGeometry(headW,headH,headD),headMats);
  headG.add(head);
- if(!o.face||!o.face.bald){var hairTop=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.1,0.32),hairMat);
-  hairTop.position.y=0.16;headG.add(hairTop);}
+ if(o.thin){ /* queixo/mandíbula estreita embaixo da caixa da cabeça */
+  var jaw=new THREE.Mesh(new THREE.BoxGeometry(headW*0.72,headH*0.3,headD*0.8),skinMat);
+  jaw.position.set(0,-headH*0.52,0.015);headG.add(jaw);}
+ if(!o.face||!o.face.bald){
+  if(o.wetHair){ /* mechas molhadas coladas, sem "chapéu" de caixa */
+   var capTop=new THREE.Mesh(new THREE.BoxGeometry(headW+0.012,0.034,headD+0.012),hairMat);
+   capTop.position.set(0,headH/2+0.012,-0.012);headG.add(capTop);
+   for(var hi=0;hi<7;hi++){
+    var hx2=-headW/2+0.02+hi*(headW-0.04)/6;
+    var strand=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.13+((hi*37)%10)/52,0.016),hairMat);
+    strand.position.set(hx2,headH/2-0.055,headD/2+0.006);
+    strand.rotation.z=(hi-3)*0.045;headG.add(strand);}
+   [-1,1].forEach(function(side){
+    var sideHair=new THREE.Mesh(new THREE.BoxGeometry(0.03,headH*0.85,headD*0.92),hairMat);
+    sideHair.position.set(side*(headW/2+0.008),headH*0.08,-0.01);headG.add(sideHair);});
+  }else{
+   var hairTop=new THREE.Mesh(new THREE.BoxGeometry(headW+0.025,0.085,headD+0.025),hairMat);
+   hairTop.position.set(0,headH/2+0.02,-0.008);headG.add(hairTop);}}
  if(o.cap){var cap=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.09,0.34),lam(null,0x7c1a28));
   cap.position.y=0.2;headG.add(cap);
   var brim=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.03,0.2),lam(null,0x7c1a28));
   brim.position.set(0,0.16,0.24);headG.add(brim);}
- /* braços */
- var armLen=o.longArms?0.52:0.34, foreLen=o.longArms?0.5:0.3;
+ /* braços: ombro DENTRO do tronco, cotovelo com junta, mão com dedos ligados */
+ var armLen=o.longArms?0.5:0.34,foreLen=o.longArms?0.48:0.3;
+ var armY=torsoLen-0.07;
  function arm(side){
-  var sh=limbIn(hips,o.thin?0.08:0.13,armLen,shirtMat,side*(o.thin?0.20:0.29),torsoLen-0.06,0);
-  var el=limbIn(sh,o.thin?0.065:0.11,foreLen,skinMat,0,-armLen,0);
-  var hand=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.08:0.11,o.thin?0.2:0.16,0.05),skinMat);
-  hand.position.y=-foreLen-0.06;el.add(hand);
+  var shX=side*(torsoW/2+(o.thin?0.028:0.055));
+  var sh=limbIn(hips,o.thin?0.078:0.13,armLen,shirtMat,shX,armY,0);
+  var shJoint=new THREE.Mesh(new THREE.SphereGeometry(o.thin?0.052:0.075,7,6),shirtMat);
+  sh.add(shJoint);
+  var el=limbIn(sh,o.thin?0.062:0.11,foreLen,skinMat,0,-armLen,0);
+  var elJoint=new THREE.Mesh(new THREE.SphereGeometry(o.thin?0.042:0.06,7,6),skinMat);
+  el.add(elJoint);
+  var hand=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.075:0.11,o.thin?0.19:0.16,0.045),skinMat);
+  hand.position.y=-foreLen-0.07;el.add(hand);
   if(o.longFingers){var fl=o.fingerLen||0.3,nf=o.gore?5:4;
+   var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.035,0.05),skinMat);
+   knuckle.position.y=-foreLen-0.155;el.add(knuckle);
    for(var f=0;f<nf;f++){
-   var fin=new THREE.Mesh(new THREE.BoxGeometry(0.02,fl,0.02),skinMat);
-   fin.position.set(-0.045+f*(0.09/Math.max(1,nf-1)),-foreLen-0.12-fl/2,0.01);
-   fin.rotation.x=0.3;fin.rotation.z=(f-(nf-1)/2)*0.13;el.add(fin);}}
+    var finG=new THREE.Group();
+    finG.position.set(-0.036+f*(0.072/Math.max(1,nf-1)),-foreLen-0.165,0.008);
+    finG.rotation.x=0.22;finG.rotation.z=(f-(nf-1)/2)*0.1;el.add(finG);
+    var seg1=new THREE.Mesh(new THREE.BoxGeometry(0.019,fl*0.58,0.019),skinMat);
+    seg1.position.y=-fl*0.29;finG.add(seg1);
+    var seg2=new THREE.Mesh(new THREE.BoxGeometry(0.016,fl*0.5,0.016),skinMat);
+    seg2.position.set(0,-fl*0.58-fl*0.2,0.028);seg2.rotation.x=0.55;finG.add(seg2);}}
   return {sh:sh,el:el};}
  var armL=arm(-1),armR=arm(1);
- if(o.gore){ /* costelas marcando o uniforme + um segundo par de braços, menor */
-  for(var rb=0;rb<4;rb++){
-   var rib=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.025,0.02),lam(null,0xd8d2bc));
-   rib.position.set(0,0.18+rb*0.13,0.115);hips.add(rib);}
+ if(o.gore){ /* costelas expostas + segundo par de braços, menor, ligado nas costelas */
+  for(var gr=0;gr<4;gr++){
+   var grib=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.024,0.02),lam(null,0xd8d2bc));
+   grib.position.set(0,0.16+gr*0.13,0.115);hips.add(grib);}
   [-1,1].forEach(function(side){
-   var sh2=limbIn(hips,0.05,0.34,skinMat,side*0.19,0.34,-0.04);
+   var sh2=limbIn(hips,0.05,0.34,skinMat,side*0.16,0.36,-0.03);
+   var j2=new THREE.Mesh(new THREE.SphereGeometry(0.04,7,6),skinMat);sh2.add(j2);
    sh2.rotation.z=side*0.85;sh2.rotation.x=0.5;
    var el2=limbIn(sh2,0.04,0.3,skinMat,0,-0.34,0);
    el2.rotation.x=-1.5;el2.rotation.z=side*-0.7;
    for(var f2=0;f2<4;f2++){
     var fin2=new THREE.Mesh(new THREE.BoxGeometry(0.016,0.2,0.016),skinMat);
-    fin2.position.set(-0.03+f2*0.02,-0.4,0.01);fin2.rotation.x=0.4;el2.add(fin2);}});}
- /* pernas */
+    fin2.position.set(-0.03+f2*0.02,-0.38,0.01);fin2.rotation.x=0.4;el2.add(fin2);}});}
+ /* pernas: quadril, joelho com junta, pé PLANTADO (sola no chão) */
  function leg(side){
-  var hip=limbIn(g,o.thin?0.10:0.16,0.46,pantsMat,side*(o.thin?0.09:0.12),0.92,0);
-  var knee=limbIn(hip,o.thin?0.08:0.13,0.44,pantsMat,0,-0.46,0);
-  var shoe=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.08,0.26),MAT.black);
-  shoe.position.set(0,-0.46,0.05);knee.add(shoe);
+  var hip=limbIn(g,o.thin?0.098:0.16,0.46,pantsMat,side*(o.thin?0.088:0.12),0.92,0);
+  var hipJoint=new THREE.Mesh(new THREE.SphereGeometry(o.thin?0.058:0.08,7,6),pantsMat);
+  hip.add(hipJoint);
+  var knee=limbIn(hip,o.thin?0.078:0.13,0.44,pantsMat,0,-0.46,0);
+  var kneeJoint=new THREE.Mesh(new THREE.SphereGeometry(o.thin?0.05:0.068,7,6),pantsMat);
+  knee.add(kneeJoint);
+  var shoe=new THREE.Mesh(new THREE.BoxGeometry(o.thin?0.115:0.14,0.08,o.thin?0.29:0.26),MAT.black);
+  shoe.position.set(0,-0.42,0.055);knee.add(shoe); /* sola em y=0 em pé */
+  if(o.thin){ /* dedos compridos demais saindo do sapato */
+   for(var tf=0;tf<3;tf++){
+    var toe=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.022,0.11),skinMat);
+    toe.position.set(-0.035+tf*0.035,-0.445,0.24);knee.add(toe);}}
   return {hip:hip,knee:knee};}
  var legL=leg(-1),legR=leg(1);
- /* sombra de contato: pé no chão, sem flutuar */
  var blob=new THREE.Mesh(new THREE.CircleGeometry(0.34,14),
   new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.42,depthWrite:false}));
  blob.rotation.x=-Math.PI/2;blob.position.y=0.012;g.add(blob);
  if(o.scale)g.scale.setScalar(o.scale);
- g.userData={hips:hips,neck:neck,neckM:neckM,headG:headG,armL:armL,armR:armR,legL:legL,legR:legR,torso:torso,blob:blob};
+ g.userData={hips:hips,neck:neck,neckM:neckM,headG:headG,armL:armL,armR:armR,
+  legL:legL,legR:legR,torso:torso,blob:blob,
+  base:{torsoLen:torsoLen,neckLen:neckLen,headH:headH,armY:armY,
+   torsoY:torsoLen/2,neckY:torsoLen-0.03,headY:neckLen+headH/2-0.02}};
  return g;}
+/* RESET TOTAL da pose: nenhuma pose herda alongamento/rotação da anterior.
+   Era ISSO que deixava a segunda forma "bugada" depois da cutscene:
+   pescoço/cabeça/tronco deslocados nunca voltavam ao lugar. */
+function resetPose(p){
+ var u=p.userData,b=u.base;
+ u.hips.position.y=0.92;u.hips.rotation.set(0,0,0);
+ u.torso.scale.set(1,1,1);u.torso.position.y=b.torsoY;
+ u.neck.position.y=b.neckY;u.neck.rotation.set(0,0,0);
+ u.neckM.scale.y=1;
+ u.headG.position.y=b.headY;u.headG.rotation.set(0,0,0);
+ [u.armL,u.armR].forEach(function(a){
+  a.sh.scale.y=1;a.sh.rotation.set(0,0,0);a.sh.position.y=b.armY;
+  a.el.rotation.set(0,0,0);});
+ [u.legL,u.legR].forEach(function(l){
+  l.hip.scale.y=1;l.hip.rotation.set(0,0,0);l.hip.position.y=0.92;
+  l.knee.rotation.set(0,0,0);});}
 function poseStand(p,t,walk){
+ resetPose(p);
  var u=p.userData,s=walk?Math.sin(t*7):0;
- u.hips.position.y=0.92+(walk?Math.abs(Math.cos(t*7))*0.04:Math.sin(t*1.6)*0.008);
- u.legL.hip.position.y=0.92;u.legR.hip.position.y=0.92;
- u.hips.rotation.x=0;u.hips.rotation.z=0;u.neck.rotation.z=0;
- u.headG.rotation.z=0;u.headG.rotation.x=0;
+ u.hips.position.y=0.92+(walk?Math.abs(Math.cos(t*7))*0.035:Math.sin(t*1.6)*0.008);
+ u.legL.hip.position.y=u.hips.position.y;u.legR.hip.position.y=u.hips.position.y;
  u.legL.hip.rotation.x=s*0.55;u.legR.hip.rotation.x=-s*0.55;
  u.legL.knee.rotation.x=walk?Math.max(0,-Math.cos(t*7))*0.7:0;
  u.legR.knee.rotation.x=walk?Math.max(0,Math.cos(t*7))*0.7:0;
@@ -1754,102 +1896,122 @@ function poseStand(p,t,walk){
  u.armL.sh.rotation.z=0.1;u.armR.sh.rotation.z=-0.1;
  u.armL.el.rotation.x=-0.25;u.armR.el.rotation.x=-0.25;}
 /* sentar NORMAL no booth: costas no encosto, coxa horizontal, canela
-   vertical com o pé no chão, antebraços sobre a mesa (ou no colo).
-   k=0 em pé, k=1 sentado — usado na transição de deslizar pro booth. */
+   vertical com o pé no chão, antebraços sobre a mesa (ou no colo). */
 function poseSit(p,t,weird,k){
+ resetPose(p);
  var u=p.userData;k=k===undefined?1:k;
- var hipY=lerp(0.92,0.5,k);
+ var hipY=lerp(0.92,0.47,k);
  u.hips.position.y=hipY;
  u.legL.hip.position.y=hipY;u.legR.hip.position.y=hipY;
  u.legL.hip.rotation.x=-1.5*k;u.legR.hip.rotation.x=-1.5*k;
  u.legL.hip.rotation.z=0.06*k;u.legR.hip.rotation.z=-0.06*k;
  u.legL.knee.rotation.x=1.48*k;u.legR.knee.rotation.x=1.48*k;
  var lap=p.userData.lapArms;
- u.armL.sh.rotation.x=lerp(0,lap?-0.28:-0.34,k);
- u.armR.sh.rotation.x=lerp(0,lap?-0.28:-0.34,k);
+ u.armL.sh.rotation.x=lerp(0.1,lap?-0.28:-0.34,k);
+ u.armR.sh.rotation.x=lerp(-0.1,lap?-0.28:-0.34,k);
  u.armL.sh.rotation.z=lerp(0.1,0.16,k);u.armR.sh.rotation.z=lerp(-0.1,-0.16,k);
  u.armL.el.rotation.x=lerp(-0.25,lap?-0.85:-1.18,k);
  u.armR.el.rotation.x=lerp(-0.25,lap?-0.85:-1.18,k);
- u.hips.rotation.x=(weird?0.13:0.03)*k;u.hips.rotation.z=0;
- u.neck.rotation.z=weird?0.2*k:0;
- u.headG.rotation.z=weird?0.3*k:Math.sin(t*0.7)*0.025*k;
- u.headG.rotation.x=(weird?0.16:0.06)*k;}
-/* agachado atrás do balcão: joelhos dobrados, tronco curvado, braços
-   longos pendurados até quase o chão, cabeça erguida encarando */
+ u.hips.rotation.x=(weird?0.13:0.03)*k;
+ u.neck.rotation.z=weird?0.14*k:0;
+ u.headG.rotation.z=weird?0.24*k:Math.sin(t*0.7)*0.025*k;
+ u.headG.rotation.x=(weird?0.14:0.06)*k;}
+/* agachado atrás do balcão: joelhos dobrados com pé plantado, tronco
+   curvado, braços longos pendurados até quase o chão, cabeça erguida */
 function poseStalkerCrouch(p,t){
+ resetPose(p);
  var u=p.userData;
- u.hips.position.y=0.43;
- u.legL.hip.position.y=0.43;u.legR.hip.position.y=0.43;
- u.legL.hip.rotation.x=-2.05;u.legR.hip.rotation.x=-1.9;
- u.legL.hip.rotation.z=0.38;u.legR.hip.rotation.z=-0.34;
- u.legL.knee.rotation.x=2.15;u.legR.knee.rotation.x=2.0;
- u.hips.rotation.x=0.52;u.hips.rotation.z=0.06;
- u.armL.sh.rotation.x=-0.55;u.armR.sh.rotation.x=-0.42;
- u.armL.sh.rotation.z=0.3;u.armR.sh.rotation.z=-0.38;
- u.armL.el.rotation.x=-0.18;u.armR.el.rotation.x=-0.3;
- u.neck.rotation.z=0.22;
- u.headG.rotation.z=0.3;u.headG.rotation.x=-0.42;
+ u.hips.position.y=0.56;
+ u.legL.hip.position.y=0.56;u.legR.hip.position.y=0.56;
+ u.legL.hip.rotation.x=-1.92;u.legR.hip.rotation.x=-1.78;
+ u.legL.hip.rotation.z=0.34;u.legR.hip.rotation.z=-0.3;
+ u.legL.knee.rotation.x=1.98;u.legR.knee.rotation.x=1.86;
+ u.hips.rotation.x=0.5;u.hips.rotation.z=0.05;
+ u.armL.sh.rotation.x=-0.5;u.armR.sh.rotation.x=-0.38;
+ u.armL.sh.rotation.z=0.26;u.armR.sh.rotation.z=-0.32;
+ u.armL.el.rotation.x=-0.16;u.armR.el.rotation.x=-0.28;
+ u.neck.rotation.z=0.16;
+ u.headG.rotation.z=0.3;u.headG.rotation.x=-0.44;
  u.headG.rotation.y=Math.sin(t*0.9)*0.05;}
 function poseStalkerSit(p,t){
  poseSit(p,t,true);
  var u=p.userData;
- u.armL.sh.rotation.x=-1.15;u.armR.sh.rotation.x=-1.15;
- u.armL.el.rotation.x=-0.15;u.armR.el.rotation.x=-0.15;
- u.headG.rotation.z=0.48;u.headG.rotation.x=0.05;
- u.neck.rotation.z=0.22;}
+ u.armL.sh.rotation.x=-1.08;u.armR.sh.rotation.x=-1.08;
+ u.armL.sh.rotation.z=0.2;u.armR.sh.rotation.z=-0.2;
+ u.armL.el.rotation.x=-0.14;u.armR.el.rotation.x=-0.14;
+ u.headG.rotation.z=0.38;u.headG.rotation.x=0.1;
+ u.neck.rotation.z=0.18;}
+/* SEGUNDA FORMA em pé: alta, fina, articulações erradas — mas CONECTADA:
+   pés plantados, ombros no tronco, pescoço ligado à cabeça. O horror
+   vem da proporção e da imobilidade, não de peça flutuando. */
 function poseStalkerStand(p,t){
+ resetPose(p);
  var u=p.userData;
- u.hips.position.y=0.92; /* quadril na altura das pernas: pé plantado */
- u.legL.hip.position.y=0.92;u.legR.hip.position.y=0.92;
- u.legL.hip.rotation.z=0.05;u.legR.hip.rotation.z=-0.09;
- u.legL.hip.rotation.x=0.03;u.legR.hip.rotation.x=-0.34;
- u.legL.knee.rotation.x=0.05;u.legR.knee.rotation.x=0.48; /* uma plantada, outra arrastando a ponta */
- u.armL.sh.rotation.x=0.12;u.armR.sh.rotation.x=-0.08;
- u.armL.sh.rotation.z=0.34;u.armR.sh.rotation.z=-0.5;
- u.armL.el.rotation.x=-0.7;u.armR.el.rotation.x=-1.25; /* cotovelos dobrados errado */
- u.hips.rotation.x=0.16;u.hips.rotation.z=0.07;
- u.headG.rotation.z=0.52;u.headG.rotation.x=0.12;
- u.neck.rotation.z=0.26;}
+ var sway=Math.sin(t*0.55)*0.012; /* balanço quase imperceptível */
+ u.hips.position.y=0.905;
+ u.legL.hip.position.y=0.905;u.legR.hip.position.y=0.905;
+ u.legL.hip.rotation.x=0.05;u.legL.hip.rotation.z=0.045;
+ u.legL.knee.rotation.x=0.03;
+ u.legR.hip.rotation.x=-0.27;u.legR.hip.rotation.z=-0.07;
+ u.legR.knee.rotation.x=0.33; /* pé da frente plantado, joelho dobrado errado */
+ u.hips.rotation.x=0.14;u.hips.rotation.z=0.055+sway;
+ u.armL.sh.rotation.x=0.1;u.armL.sh.rotation.z=0.3;
+ u.armL.el.rotation.x=-0.62; /* cotovelo dobrado pra trás do corpo */
+ u.armR.sh.rotation.x=-0.06;u.armR.sh.rotation.z=-0.42;
+ u.armR.el.rotation.x=-1.08; /* antebraço levantado, mão pendurada no pulso */
+ u.neck.rotation.z=0.14;
+ u.headG.rotation.z=0.33;u.headG.rotation.x=0.18;
+ u.headG.rotation.y=Math.sin(t*0.4)*0.03;}
 /* FASE 3 (dias 4-5): grande, alto, todo fino, articulações erradas */
-var STALKER_LOOK={skin:"#d8d2bc",hair:"#0c0c0e",shirt:"#17171c",pants:"#101014",
- longTorso:true,longNeck:true,longArms:true,longFingers:true,fingerLen:0.4,
- thin:true,longHead:true,scale:1.0,
- face:{darkEyes:true,longMouth:true,wax:true,eyeY:24}};
+var STALKER_LOOK={skin:"#857a5f",hair:"#0a0a0c",shirt:"#23232c",pants:"#191922",
+ torsoLen:0.66,neckLen:0.2,longArms:true,longFingers:true,fingerLen:0.38,
+ thin:true,headW:0.23,headH:0.4,headD:0.25,wetHair:true,scale:1.03,
+ face:{hollow:true,wet:true,eyeY:25}};
 /* FASE 1 (dias 1-2): humano normal, roupa normal, sorriso simpático demais */
 var ALMEIDA_LOOK={skin:"#c9a888",hair:"#8a8578",shirt:"#5e4a38",pants:"#33302c",
  face:{smile:true,beard:true}};
-/* FASE 2 (dia 3): o mesmo homem, molhado, parado na chuva do lado de fora */
-var OBSERVER_LOOK={skin:"#cfc4a8",hair:"#4a463e",shirt:"#1c222c",pants:"#14181e",
- longNeck:true,thin:true,scale:1.02,
- face:{darkEyes:true,smile:true,wax:true,eyeY:25}};
+/* FASE 2 (dia 3): silhueta alta e fina na chuva, rosto oco, sem sorriso */
+var OBSERVER_LOOK={skin:"#aa9c7e",hair:"#070708",shirt:"#171d28",pants:"#10141c",
+ torsoLen:0.62,neckLen:0.18,longArms:true,longFingers:true,fingerLen:0.34,
+ thin:true,headW:0.24,headH:0.38,headD:0.26,wetHair:true,scale:1.04,
+ face:{hollow:true,wet:true,eyeY:25}};
 /* FORMA FINAL (sexta noite): enorme, magro ao extremo, gore */
-var FINAL_LOOK={skin:"#ddd6c0",hair:"#0c0c0e",shirt:"#1e3a32",pants:"#101014",
- longTorso:true,longNeck:true,longArms:true,longFingers:true,fingerLen:0.52,
- thin:true,longHead:true,gore:true,scale:1.08,
- face:{darkEyes:true,teeth:true,extraEyes:true,bloodFace:true,wax:true,eyeY:22}};
+var FINAL_LOOK={skin:"#c9bfa4",hair:"#0a0a0c",shirt:"#1e3a32",pants:"#0c0c10",
+ torsoLen:0.7,neckLen:0.24,longArms:true,longFingers:true,fingerLen:0.5,
+ thin:true,headW:0.23,headH:0.42,headD:0.25,wetHair:true,gore:true,scale:1.05,
+ face:{hollow:true,teeth:true,extraEyes:true,bloodFace:true,wet:true,eyeY:23}};
 function buildStalker(){var p=buildPerson(STALKER_LOOK);p.visible=false;scene.add(p);return p;}
+/* OBSERVADOR na vitrine: imóvel demais. Cabeça tombada além do que o
+   pescoço aguenta, ombros caídos, braços colados, dedos longos parados.
+   Sem respiração, sem balanço — só a chuva se mexendo. */
 function poseObserver(p,t){
- poseStand(p,t,false);
+ resetPose(p);
  var u=p.userData;
- u.headG.rotation.z=0.34;u.neck.rotation.z=0.16;
- u.headG.rotation.x=0.1;
- u.armL.sh.rotation.z=0.04;u.armR.sh.rotation.z=-0.04;
- u.armL.el.rotation.x=-0.06;u.armR.el.rotation.x=-0.06;
- u.hips.rotation.x=0.05;}
+ u.hips.position.y=0.905;
+ u.legL.hip.position.y=0.905;u.legR.hip.position.y=0.905;
+ u.legL.hip.rotation.x=0.04;u.legL.hip.rotation.z=0.04;u.legL.knee.rotation.x=0.02;
+ u.legR.hip.rotation.x=-0.2;u.legR.hip.rotation.z=-0.06;u.legR.knee.rotation.x=0.24;
+ u.hips.rotation.x=0.1;u.hips.rotation.z=0.04;
+ u.armL.sh.rotation.x=0.05;u.armL.sh.rotation.z=0.14;u.armL.el.rotation.x=-0.1;
+ u.armR.sh.rotation.x=0.02;u.armR.sh.rotation.z=-0.17;u.armR.el.rotation.x=-0.3;
+ u.neck.rotation.z=0.16;u.neck.rotation.x=0.1;
+ u.headG.rotation.z=0.36;u.headG.rotation.x=0.2; /* olhando pra baixo, pra dentro */
+ u.headG.rotation.y=-0.08;}
 function poseFinal(p,t){
+ resetPose(p);
  var u=p.userData;
- var twitch=(Math.sin(t*11.3)>0.93||Math.sin(t*23.7)>0.96)?0.22:0;
- u.hips.position.y=0.96+Math.sin(t*1.9)*0.02;
- u.legL.hip.position.y=0.92;u.legR.hip.position.y=0.92;
- u.legL.hip.rotation.x=0.14;u.legR.hip.rotation.x=-0.2;
- u.legL.hip.rotation.z=0.1;u.legR.hip.rotation.z=-0.14;
- u.legL.knee.rotation.x=0.24;u.legR.knee.rotation.x=0.44;
- u.hips.rotation.x=0.3;u.hips.rotation.z=0.1;
- u.armL.sh.rotation.x=0.3+Math.sin(t*1.4)*0.05;u.armR.sh.rotation.x=-0.15;
- u.armL.sh.rotation.z=0.42;u.armR.sh.rotation.z=-0.6;
- u.armL.el.rotation.x=-0.9;u.armR.el.rotation.x=-1.65; /* cotovelos dobrados ao contrário */
- u.neck.rotation.z=0.34;
- u.headG.rotation.z=0.58+twitch;u.headG.rotation.x=0.2;
+ var twitch=(Math.sin(t*11.3)>0.93||Math.sin(t*23.7)>0.96)?0.2:0;
+ u.hips.position.y=0.9+Math.sin(t*1.9)*0.015;
+ u.legL.hip.position.y=u.hips.position.y;u.legR.hip.position.y=u.hips.position.y;
+ u.legL.hip.rotation.x=0.12;u.legR.hip.rotation.x=-0.24;
+ u.legL.hip.rotation.z=0.09;u.legR.hip.rotation.z=-0.13;
+ u.legL.knee.rotation.x=0.2;u.legR.knee.rotation.x=0.38;
+ u.hips.rotation.x=0.28;u.hips.rotation.z=0.09;
+ u.armL.sh.rotation.x=0.28+Math.sin(t*1.4)*0.05;u.armR.sh.rotation.x=-0.14;
+ u.armL.sh.rotation.z=0.4;u.armR.sh.rotation.z=-0.56;
+ u.armL.el.rotation.x=-0.85;u.armR.el.rotation.x=-1.5;
+ u.neck.rotation.z=0.26;
+ u.headG.rotation.z=0.52+twitch;u.headG.rotation.x=0.2;
  u.headG.rotation.y=Math.sin(t*0.7)*0.12+(twitch?0.3:0);}
 /* mão longa do banheiro: antebraço, palma e dedos compridos demais */
 function buildLongHand(){
@@ -1991,7 +2153,7 @@ var G=null;
 function newState(){return{
  phase:"menu",day:1,money:0,goal:600,tray:false,rep:3,notesFound:[],
  radioOn:true,radioGhost:false,radioGhostDone:false,
- loyalName:null,collectibles:[],dayGoal:null,lastSummary:null,
+ loyalName:null,collectibles:[],dayGoal:null,lastSummary:null,ownedLighter:false,
  dayStats:{sales:0,tips:0,errors:0,broken:0,left:0,served:0},
  rainBoostUntil:0,powerOutUntil:0,
  bossDebts:[],debtLog:[],photoFaces:[],bathroomClue:false,photoRecordedDay:0,
@@ -2037,7 +2199,7 @@ function unlockChapter(day){try{
  }catch(e){}}
 function saveGame(){if(G.chapterMode)return; /* rejogar capítulo não toca na campanha */
  try{localStorage.setItem(SAVE_KEY,JSON.stringify({
- day:G.day,money:G.money,tray:G.tray,rep:G.rep,notesFound:G.notesFound,
+ day:G.day,money:G.money,tray:G.tray,rep:G.rep,notesFound:G.notesFound,ownedLighter:!!G.ownedLighter,
  radioOn:G.radioOn,radioGhostDone:G.radioGhostDone,loyalName:G.loyalName,
  collectibles:G.collectibles,
  servedTotal:G.servedTotal,cupStock:G.cupStock,
@@ -2118,14 +2280,18 @@ function setObjective(){
   if(d6.stage==="runBath"){t="CORRE PRO BANHEIRO DOS FUNDOS. SE TRANCA.";
    s="Ele vai voltar · pilha "+Math.round(G.battery)+"%";}
   else if(d6.stage==="maze"){
-   t=d6.poured?"ACENDE A GASOLINA NA PORTA DE SAÍDA.":
+   t=d6.hidden?(d6.sawHide?"ELE SABE QUE VOCÊ TÁ AÍ.":"Escondido. Olha pelas frestas. Não faz barulho."):
+    d6.poured?"ACENDE A GASOLINA NA PORTA DE SAÍDA.":
      d6.carryCan&&d6.hasLighter?"Ache a porta de saída. Derrama a gasolina e toca fogo.":
      d6.carryCan?"Galão na mão. Falta o isqueiro — e a saída.":
      d6.hasLighter?"Isqueiro no bolso. Falta um galão de gasolina — e a saída.":
-     "Ache a saída. E, se quiser viver: galão de gasolina + isqueiro.";
+     "Ache a saída. Galão + isqueiro pra queimar — ou sai sem fogo e reza.";
    s="O banheiro não é mais o banheiro · pilha "+Math.round(G.battery)+"%";}
   else if(d6.stage==="devourWalk"){t="Saia da loja. Não olha pra trás.";
    s="Você escapou do labirinto...";}
+  else if(d6.stage==="fireExit"){
+   t=d6.ceilingFell?"A PORTA TÁ BLOQUEADA. SE JOGA PELA VITRINE.":"SAI DA LOJA. TUDO PEGANDO FOGO.";
+   s="Ele vem queimando atrás de você";}
   else{t="";s="";}}
  else if(G.phase==="secret"){
   t=G.finalStage===1?"Atraia ele pro banheiro dos fundos. Ele só anda quando você não olha.":
@@ -2146,6 +2312,8 @@ function setObjective(){
   (G.d6.hasLighter?" · isqueiro no bolso":"");
  else if(G.d6&&G.d6.hasLighter&&G.phase==="sixth")
   carryTxt="No bolso: <b>isqueiro</b>";
+ else if(G.ownedLighter)
+  carryTxt=carryTxt?carryTxt+" · isqueiro no bolso":"No bolso: <b>isqueiro</b>";
  if(carryTxt){carryEl.style.display="block";carryEl.innerHTML=carryTxt;}
  else carryEl.style.display="none";}
 function clockText(){var m=((G.clockMin%1440)+1440)%1440;
@@ -2167,6 +2335,7 @@ function renderNotebook(){
   (G.dayGoal?"<br>Objetivo de hoje: "+G.dayGoal.label+
    " (bônus "+fmt(G.dayGoal.bonus)+(dayGoalMet()?" — no caminho ✓":"")+ ")":"")+
   (G.tray?" · Bandeja sobre o balcão (leva 3)":" · Sem bandeja (1 xícara na mão)")+
+   (G.ownedLighter?"<br>No bolso: <b>isqueiro</b> (comprado — vai com você até o sexto dia)":"<br>Sem isqueiro. Dá pra comprar um aqui no bloco por R$ 25.")+
   "<br>Xícaras limpas na pilha: <b>"+G.cupStock+"</b>"+
   (G.dirtyCups?" · sujas na pia: "+G.dirtyCups:"")+"</p><div class='rule'></div>";
  if(G.orders.length){
@@ -2223,7 +2392,11 @@ function renderNotebook(){
  else{tb.disabled=false;tb.textContent="Comprar bandeja — R$ 80 (leva 3 xícaras)";}
  var cb=$("nbCups");
  if(G.money<15){cb.disabled=true;cb.textContent="Pacote de xícaras — R$ 15 (faltam "+fmt(15-G.money)+")";}
- else{cb.disabled=false;cb.textContent="Comprar pacote de xícaras — R$ 15 (+6, pilha: "+G.cupStock+")";}}
+ else{cb.disabled=false;cb.textContent="Comprar pacote de xícaras — R$ 15 (+6, pilha: "+G.cupStock+")";}
+ var lb=$("nbLighter");
+ if(G.ownedLighter){lb.disabled=true;lb.textContent="Isqueiro comprado — no bolso";}
+ else if(G.money<25){lb.disabled=true;lb.textContent="Isqueiro — R$ 25 (faltam "+fmt(25-G.money)+")";}
+ else{lb.disabled=false;lb.textContent="Comprar isqueiro — R$ 25 (fica no bolso)";}}
 function openNotebook(){if(G.phase==="menu"||G.ended)return;renderNotebook();showScreen("scrNote");SFX.paper();}
 function closeNotebook(){showScreen(null);SFX.paper();setObjective();}
 
@@ -2814,6 +2987,7 @@ function startDay(day,fromSave){
  ambient.intensity=0.5;
  if(finalBody)finalBody.visible=false;
  if(observerBody)observerBody.visible=false;
+ observerLight.intensity=0;observerCold.intensity=0;
  if(handProp)handProp.visible=false;
  if(feetProp)feetProp.visible=false;
  if(keyProp)keyProp.visible=false;
@@ -3484,9 +3658,12 @@ function spawnSilhouette(){
  /* FASE 2: ele não entra mais. Parado na chuva, olhando pela vitrine. */
  if(G.silhouette)return G.silhouette;
  var p=observerBody||buildPerson(OBSERVER_LOOK);
- p.visible=true;p.position.set(-3.4,0,6.2);p.rotation.y=Math.PI;
+ p.visible=true;p.position.set(-3.45,0,4.74);p.rotation.y=Math.PI;p.scale.setScalar(1.13);
  if(!observerBody){scene.add(p);observerBody=p;}
  G.silhouette=p;G.events.silhouetteT=42;G.events.observerStare=0;
+ observerLight.intensity=3.0;observerCold.intensity=7.5;
+ ceilLights.forEach(function(L){L.intensity=5;}); /* interior apaga um pouco */
+ setMuffle(1300); /* tudo abafado, como se o vidro estivesse entre vocês */
  G.events.observerCount=(G.events.observerCount||0)+1;
  poseObserver(p,0);
  var a=G.answers.endereco;
@@ -3494,11 +3671,14 @@ function spawnSilhouette(){
   subtitle(a&&a.kind==="truth"
    ?"Lá fora, na chuva, uma forma parada olhando pela vitrine. Você ouve, abafado pelo vidro: “Rua das Palmeiras, 47, fundos.”"
    :"Lá fora, na chuva, uma forma parada olhando pela vitrine. É ele. Não entra mais. Só assiste.",6);
- playSample("breath",0.28,{dur:2.4,pos:[-3.4,1.5,5.2],ref:1.6});
+ playSample("breath",0.3,{dur:2.4,pos:[-3.45,1.7,4.55],ref:1.4});
  return p;}
 function vanishObserver(msg){
  if(!G.silhouette)return;
  G.silhouette.visible=false;G.silhouette=null;
+ observerLight.intensity=0;observerCold.intensity=0;
+ ceilLights.forEach(function(L){L.intensity=14;});
+ setMuffle(18000);
  glitchPulse(150);
  if(msg)subtitle(msg,4.5);}
 function spawnBoothStalker(){
@@ -3549,6 +3729,10 @@ function showEnding(kind){
     ?"<br><br>Ele sabia onde você morava. Você nunca mais dormiu naquele endereço. Em noites de chuva, você ainda confere a janela duas vezes."
     :"<br><br>Você nunca contou nada pra ele. Talvez tenha sido isso que te salvou. Talvez tenha sido o fogo.")+
    "<br><br>O patrão disse pra polícia que não conhecia nenhum Rafa. E que a loja estava fechada havia anos.";
+ }else if(kind==="queimado"){
+  title="QUEIMADO COM ELE";
+  text="Você demorou. A fumaça apagou sua visão, o calor dobrou seus joelhos — e a mão comprida demais fechou no seu ombro no meio das chamas.<br><br>"+
+   "A Parada 47 queimou com os dois dentro. Quem passa na rodovia em noite de chuva ainda vê duas silhuetas no booth do fundo, pegando fogo, olhando pra vitrine.";
  }else if(kind==="devorado"){
   title="DEVORADO";
   text="Você saiu do labirinto sem queimar nada. Achou que tinha escapado."+
@@ -3808,17 +3992,17 @@ SFX.choke=function(){
    olhos onde não deviam estar, farrapos do uniforme do Otávio. */
 function fleshTex(){
  return canvasTex(128,128,function(g,w,h){
-  g.fillStyle="#b8a894";g.fillRect(0,0,w,h);
+  g.fillStyle="#8d7862";g.fillRect(0,0,w,h);
   for(var i=0;i<46;i++){g.fillStyle="rgba("+(120+((i*37)%70))+","+
    (86+((i*53)%40))+","+(74+((i*29)%30))+","+(0.16+((i*13)%20)/90)+")";
    g.beginPath();g.arc((i*47)%w,(i*61)%h,6+((i*31)%20),0,7);g.fill();}
-  g.strokeStyle="rgba(90,40,60,.55)";g.lineWidth=1.4;
+  g.strokeStyle="rgba(70,30,44,.5)";g.lineWidth=1.2;
   for(var v=0;v<16;v++){g.beginPath();var vx=(v*41)%w,vy=(v*67)%h;
    g.moveTo(vx,vy);
    g.quadraticCurveTo(vx+18-((v*23)%36),vy+22,vx+8-((v*17)%20),vy+46);
    g.stroke();}
-  g.fillStyle="rgba(96,8,16,.85)";
-  for(var b=0;b<20;b++)g.fillRect((b*53)%w,(b*71)%h,3,10+((b*37)%30));
+  g.fillStyle="rgba(84,8,16,.7)";
+  for(var b=0;b<16;b++)g.fillRect((b*53)%w,(b*71)%h,2,8+((b*37)%24));
   noiseOver(g,w,h,900,.13);});}
 var FLESH=null,DARKFLESH=null,BONEMAT=null;
 function buildThirdForm(){
@@ -4056,6 +4240,120 @@ function poseThird(p,t,opts){
  legPose(u.legL2,Math.PI*0.62,0.95);
  legPose(u.legR2,Math.PI*1.55,1.0);}
 
+
+/* ---------- MÃO GIGANTE cheia de bocas (mortes) ---------- */
+var giantHand=null;
+function buildGiantHand(){
+ if(!FLESH){FLESH=lam(fleshTex());DARKFLESH=lam(null,0x4a1420);BONEMAT=lam(null,0xd8d0b4);}
+ var g=new THREE.Group();
+ /* antebraço vindo do escuro */
+ var fore=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.46,2.6,9),FLESH);
+ fore.rotation.x=Math.PI/2;fore.position.z=-1.55;g.add(fore);
+ for(var vs=0;vs<5;vs++){
+  var vein=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,2.3,5),
+   lam(null,0x5e1220));
+  vein.rotation.x=Math.PI/2;
+  vein.position.set(Math.sin(vs*1.7)*0.3,Math.cos(vs*1.7)*0.3,-1.5);g.add(vein);}
+ /* palma do tamanho de uma pessoa */
+ var palm=new THREE.Mesh(new THREE.SphereGeometry(0.62,11,9),FLESH);
+ palm.scale.set(1.05,1.3,0.52);g.add(palm);
+ var knuckleBar=new THREE.Mesh(new THREE.SphereGeometry(0.5,10,8),FLESH);
+ knuckleBar.scale.set(1.25,0.55,0.55);knuckleBar.position.y=0.68;g.add(knuckleBar);
+ /* bocas na palma e no antebraço: buraco negro, dentes, língua */
+ var mouths=[];
+ function mouth(x,y,z,s,ry){
+  var mg=new THREE.Group();mg.position.set(x,y,z);mg.rotation.y=ry||0;g.add(mg);
+  var hole=new THREE.Mesh(new THREE.CircleGeometry(0.16*s,11),
+   psx(new THREE.MeshBasicMaterial({color:0x12020a})));
+  hole.scale.y=0.72;mg.add(hole);
+  var lip=new THREE.Mesh(new THREE.TorusGeometry(0.16*s,0.035*s,6,12),DARKFLESH);
+  lip.scale.y=0.72;mg.add(lip);
+  var jawT=new THREE.Group();mg.add(jawT);
+  for(var ti=0;ti<7;ti++){
+   var tx=(-0.12+ti*0.04)*s;
+   var up=new THREE.Mesh(new THREE.ConeGeometry(0.018*s,0.09*s,5),BONEMAT);
+   up.position.set(tx,0.085*s,0.02);up.rotation.x=Math.PI;jawT.add(up);
+   var dn=new THREE.Mesh(new THREE.ConeGeometry(0.016*s,0.075*s,5),BONEMAT);
+   dn.position.set(tx,-0.085*s,0.02);jawT.add(dn);}
+  var tongue=new THREE.Mesh(new THREE.ConeGeometry(0.045*s,0.22*s,6),
+   lam(null,0x7c1a30));
+  tongue.rotation.x=Math.PI/2.3;tongue.position.set(0,-0.03*s,0.08*s);mg.add(tongue);
+  mouths.push({g:mg,jaw:jawT,ph:Math.random()*9,s:s});return mg;}
+ mouth(0,0.05,0.33,1.5,0);
+ mouth(-0.38,0.42,0.28,0.95,0.3);
+ mouth(0.4,0.38,0.28,0.85,-0.3);
+ mouth(-0.3,-0.48,0.3,0.8,0.2);
+ mouth(0.34,-0.52,0.29,0.9,-0.2);
+ mouth(0.18,-0.05,-0.9,1.0,0.5);
+ mouth(-0.22,0.12,-1.7,0.85,-0.4);
+ /* cinco dedos compridos demais, articulados, com garras */
+ var fingers=[];
+ for(var f=0;f<5;f++){
+  var isThumb=f===4;
+  var fbase=new THREE.Group();
+  if(isThumb){fbase.position.set(0.62,-0.25,0.05);fbase.rotation.z=-0.95;}
+  else{fbase.position.set(-0.45+f*0.3,0.78,0.02);fbase.rotation.z=(f-1.5)*0.13;}
+  g.add(fbase);
+  var parent=fbase,flen=isThumb?0.52:0.62-((f*37)%3)*0.07;
+  var joints=[fbase];
+  for(var fs=0;fs<3;fs++){
+   var fseg=new THREE.Mesh(new THREE.CylinderGeometry(
+    0.085-fs*0.018,0.1-fs*0.018,flen,7),FLESH);
+   fseg.position.y=flen/2;parent.add(fseg);
+   var jball=new THREE.Mesh(new THREE.SphereGeometry(0.095-fs*0.018,7,6),FLESH);
+   jball.position.y=flen;parent.add(jball);
+   var joint=new THREE.Group();joint.position.y=flen;parent.add(joint);
+   joints.push(joint);parent=joint;flen*=0.8;}
+  var claw=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.34,6),BONEMAT);
+  claw.position.y=0.14;parent.add(claw);
+  /* uma boquinha em cada dedo */
+  var fm=mouth(0,0,0,0.42,0);
+  g.remove(fm);fm.position.set(0,0.3,0.09);joints[1].add(fm);
+  fingers.push({base:fbase,joints:joints,thumb:isThumb});}
+ g.userData={fingers:fingers,mouths:mouths};
+ g.visible=false;scene.add(g);return g;}
+/* grip 0 aberta .. 1 fechada agarrando; bocas mastigando sozinhas */
+function poseGiantHand(t,grip){
+ if(!giantHand)return;
+ var u=giantHand.userData;
+ u.fingers.forEach(function(fg,i){
+  fg.joints.forEach(function(j,ji){
+   if(ji===0)return;
+   j.rotation.x=-(0.18+grip*(0.85+ji*0.22))+Math.sin(t*2.6+i*1.4+ji)*0.05;});
+  fg.base.rotation.x=-grip*0.35+Math.sin(t*1.9+i)*0.04;});
+ u.mouths.forEach(function(m){
+  var chomp=0.5+0.5*Math.sin(t*5.2+m.ph);
+  m.jaw.scale.y=0.55+chomp*0.75;
+  m.g.scale.setScalar(1+chomp*0.06);});}
+/* glitch de imagem QUEBRANDO: faixas deslocadas, opacidade tremendo */
+function glitchBreak(k){
+ var g=$("glitch");
+ if(k<=0.01){g.style.opacity=0;g.style.transform="";return;}
+ g.style.opacity=clamp(k*(0.55+Math.random()*0.65),0,1);
+ g.style.transform="translateX("+((Math.random()-0.5)*26*k)+"px)"+
+  " translateY("+((Math.random()-0.5)*10*k)+"px)"+
+  " scaleY("+(1+(Math.random()-0.5)*0.06*k)+")";}
+/* partículas vermelhas vazando das rachaduras da cara */
+function faceLeak(x,y,z,dt,rate){
+ var n=Math.ceil(rate*dt*(0.6+Math.random()*0.8));
+ for(var i=0;i<n;i++)
+  spawnParticle(x+rand(-0.16,0.16),y+rand(-0.2,0.2),z+rand(-0.1,0.16),
+   rand(-0.22,0.22),rand(0.12,0.55),rand(-0.1,0.3),
+   rand(0.7,1.7),Math.random()<0.45?0xff1e2e:(Math.random()<0.6?0xa80e1e:0x5e0612),
+   -0.32,0.94);}
+SFX.dragBody=function(pos){
+ noiseBurst(0.55,320,"lowpass",0.5,0.7,0,pos);
+ noiseBurst(0.4,900,"bandpass",0.22,1.1,0.05,pos);
+ playSample("impact",0.22,{rate:0.5,dur:0.5,pos:pos,ref:1.6});};
+SFX.guardScream=function(pos){
+ if(!playSample("monsterScream",0.42,{rate:1.5,dur:1.6,pos:pos,ref:2.6,rolloff:0.9})){
+  tone(880,0.9,"sawtooth",0.16,420,0,pos);
+  tone(1320,0.7,"sawtooth",0.1,560,0.05,pos);}
+ noiseBurst(0.8,1600,"bandpass",0.12,1.6,0,pos);};
+SFX.mouthChomp=function(pos){
+ noiseBurst(0.09,1500,"bandpass",0.3,2.2,0,pos);
+ tone(rand(90,150),0.14,"sawtooth",0.12,55,0,pos);};
+
 /* ---------- policial Ramos ---------- */
 function buildPolice(){
  var p=buildPerson({skin:"#7a5238",shirt:"#26303e",pants:"#1c242e",
@@ -4069,17 +4367,47 @@ function buildPolice(){
  brim.position.set(0,0.18,0.24);u.headG.add(brim);
  var badge=new THREE.Mesh(new THREE.SphereGeometry(0.035,7,6),MAT.gold);
  badge.position.set(0.13,0.44,0.15);u.hips.add(badge);
- /* arma na mão direita */
- var gun=new THREE.Group();gun.position.set(0,-0.42,0.05);
- u.armR.el.add(gun);
- boxIn(gun,0.045,0.07,0.24,MAT.darkMetal,0,0,0.08);
- boxIn(gun,0.04,0.13,0.05,MAT.black,0,-0.08,-0.02);
+ /* PISTOLA na mão direita: cano, ferrolho, cabo, mira */
+ var gun=new THREE.Group();gun.position.set(0,-0.47,0.02);
+ gun.rotation.x=-1.32;gun.scale.setScalar(1.4);u.armR.el.add(gun);
+ var gunMetal=lam(null,0x23262c),gunGrip=lam(null,0x14100c);
+ boxIn(gun,0.05,0.075,0.3,gunMetal,0,0.02,0.1);          /* ferrolho */
+ boxIn(gun,0.038,0.05,0.12,gunMetal,0,0.015,0.3);        /* cano */
+ boxIn(gun,0.012,0.035,0.02,gunMetal,0,0.075,0.34);      /* mira */
+ boxIn(gun,0.045,0.16,0.065,gunGrip,0,-0.09,-0.015);     /* cabo */
+ gun.children[gun.children.length-1].rotation.x=0.28;
+ boxIn(gun,0.04,0.05,0.1,gunMetal,0,-0.045,0.1);         /* guarda-mato */
+ /* FLASH do disparo: estrela de fogo + clarão */
+ var muzzle=new THREE.Group();muzzle.position.set(0,0.02,0.42);
+ muzzle.visible=false;gun.add(muzzle);
+ var flashMat=psx(new THREE.MeshBasicMaterial({color:0xffd76a,
+  transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,
+  depthWrite:false,side:THREE.DoubleSide}));
+ for(var mf=0;mf<4;mf++){
+  var spike=new THREE.Mesh(new THREE.ConeGeometry(0.075,0.58,5),flashMat);
+  spike.rotation.x=Math.PI/2;spike.rotation.z=mf*Math.PI/2;
+  spike.position.z=0.18;muzzle.add(spike);}
+ var flashCore=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),
+  psx(new THREE.MeshBasicMaterial({color:0xfff3c4,
+   blending:THREE.AdditiveBlending,depthWrite:false})));
+ muzzle.add(flashCore);
+ var muzzleLight=new THREE.PointLight(0xffc46a,0,7,1.8);
+ muzzle.add(muzzleLight);
+ p.userData.muzzle=muzzle;p.userData.muzzleLight=muzzleLight;
+ p.userData.gun=gun;
  p.visible=false;scene.add(p);return p;}
+function flashGun(p){
+ if(!p||!p.userData.muzzle)return;
+ p.userData.muzzle.visible=true;
+ p.userData.muzzle.rotation.z=Math.random()*3.14;
+ p.userData.muzzleLight.intensity=26;
+ setTimeout(function(){if(p.userData.muzzle)p.userData.muzzle.visible=false;
+  if(p.userData.muzzleLight)p.userData.muzzleLight.intensity=0;},220);}
 function posePoliceAim(p,t){
  poseStand(p,t,false);var u=p.userData;
- u.armR.sh.rotation.x=-1.42;u.armR.el.rotation.x=-0.08;
- u.armL.sh.rotation.x=-1.3;u.armL.sh.rotation.z=-0.28;
- u.armL.el.rotation.x=-0.35;
+ u.armR.sh.rotation.x=-1.5;u.armR.sh.rotation.z=-0.14;u.armR.el.rotation.x=-0.04;
+ u.armL.sh.rotation.x=-1.32;u.armL.sh.rotation.z=0.34;
+ u.armL.el.rotation.x=-0.42;
  u.hips.rotation.y=0.24;u.headG.rotation.y=-0.2;}
 
 /* ================= CONSTRUIR O LABIRINTO ================= */
@@ -4136,10 +4464,45 @@ function buildMaze(){
   MAZE.oz+(MAZE.start[1]+1)*MAZE.cell-0.06);
  mazeGroup.add(entry);
  boxIn(entry,1.24,2.5,0.14,MAT.darkMetal,0,1.25,0);
- boxIn(entry,1.02,2.28,0.08,lam(TEX.wood,0x6e5a44),0,1.14,0.03);
- boxIn(entry,0.34,0.44,0.1,MAT.glass,0,1.62,0.04);
- var eHandle=boxIn(entry,0.2,0.045,0.06,MAT.chrome,0.36,1.02,-0.08);
- mazeItems.entryDoor=entry;
+ var entryLeaf=new THREE.Group();entryLeaf.position.set(-0.51,0,0.03);
+ entry.add(entryLeaf);
+ boxIn(entryLeaf,1.02,2.28,0.08,lam(TEX.wood,0x6e5a44),0.51,1.14,0);
+ boxIn(entryLeaf,0.34,0.44,0.1,MAT.glass,0.51,1.62,0.01);
+ boxIn(entryLeaf,0.2,0.045,0.06,MAT.chrome,0.87,1.02,-0.08);
+ mazeItems.entryDoor=entry;mazeItems.entryLeaf=entryLeaf;
+ /* FACHADA: o labirinto JA ESTA atras da porta do banheiro do diner.
+    Abrir a porta no sexto dia mostra este corredor - sem fade, sem
+    tela de transicao. O trigger dentro dele leva pro labirinto. */
+ var facade=new THREE.Group();facade.visible=false;scene.add(facade);
+ var fFloor=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.1),lam(floorTex));
+ fFloor.rotation.x=-Math.PI/2;fFloor.position.set(-7.05,0.025,-3);fFloor.scale.set(1.25,1,1);facade.add(fFloor);
+ var fCeil=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.1),lam(null,0x14161a));
+ fCeil.rotation.x=Math.PI/2;fCeil.position.set(-7.05,2.52,-3);fCeil.scale.set(1.25,1,1);facade.add(fCeil);
+ [[-3.96,0],[-2.04,Math.PI]].forEach(function(wp){
+  var fw=new THREE.Mesh(new THREE.PlaneGeometry(3.1,2.55),wallMat);
+  fw.position.set(-7.05,1.27,wp[0]);fw.rotation.y=wp[1];facade.add(fw);});
+ var fEnd=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.55),wallMat);
+ fEnd.position.set(-8.02,1.27,-3);fEnd.rotation.y=Math.PI/2;facade.add(fEnd);
+ var fDark=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.3),
+  psx(new THREE.MeshBasicMaterial({color:0x030507})));
+ fDark.position.set(-8.0,1.15,-3);fDark.rotation.y=Math.PI/2;facade.add(fDark);
+ var fGlow=new THREE.PointLight(0xff3020,5,5.5,1.7);
+ fGlow.position.set(-7.9,2.2,-3);facade.add(fGlow);
+ var fBulb=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),
+  psx(new THREE.MeshBasicMaterial({color:0xff4030})));
+ fBulb.position.copy(fGlow.position);facade.add(fBulb);
+ for(var fg2=0;fg2<4;fg2++){
+  var fogP=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.85),
+   psx(new THREE.MeshBasicMaterial({color:0x9fb4bc,transparent:true,
+    opacity:0.13,depthWrite:false,side:THREE.DoubleSide})));
+  fogP.position.set(-6.5-fg2*0.45,0.55,-3);fogP.rotation.y=Math.PI/2;
+  facade.add(fogP);}
+ for(var fb2=0;fb2<5;fb2++){
+  var streak=new THREE.Mesh(new THREE.PlaneGeometry(0.09,1.5+((fb2*37)%10)/9),
+   psx(new THREE.MeshBasicMaterial({color:0x4a060e,transparent:true,opacity:0.85})));
+  streak.position.set(-7.98,1.55,-3.55+fb2*0.27);streak.rotation.y=Math.PI/2;
+  facade.add(streak);}
+ mazeItems.facade=facade;mazeItems.facadeGlow=fGlow;
  /* porta de saída (norte da célula final) */
  var exitG=new THREE.Group();
  exitG.position.set(mazeCellX(MAZE.exit[0]),0,
@@ -4230,8 +4593,45 @@ function buildMaze(){
  prop("oil_barrel_red",6,11,-0.55,-0.55,0.9,1,0.4);
  prop("oil_barrel_rust",3,7,-0.75,0.6,0.3,1,0.4);
  prop("propane_tank",11,3,0.7,-0.65,0,1,0.28);
- var locker=prop("metal_locker",11,7,0.78,0,-Math.PI/2,1,0.42);
- mazeItems.lockerPos=[mazeCellX(11)+0.78,mazeCellZ(7)];
+ /* ---- ARMÁRIOS-esconderijo: porta com frestas, interior de verdade ---- */
+ mazeItems.lockers=[];
+ function buildLocker(c,r,side){
+  var cx=mazeCellX(c),cz=mazeCellZ(r);
+  var fx=side==="E"?-1:side==="W"?1:0, fz=side==="N"?1:0;
+  var x=cx-fx*0.8,z=cz-fz*0.8;
+  var g=new THREE.Group();g.position.set(x,0,z);
+  g.rotation.y=Math.atan2(fx,fz);mazeGroup.add(g);
+  var metal=lam(null,0x3d4a4a),metalDark=lam(null,0x27313a),
+      rust=lam(null,0x5e3a26);
+  boxIn(g,0.98,2.18,0.06,metalDark,0,1.09,-0.3);          /* fundo */
+  boxIn(g,0.06,2.18,0.64,metal,-0.48,1.09,0);             /* laterais */
+  boxIn(g,0.06,2.18,0.64,metal,0.48,1.09,0);
+  boxIn(g,1.02,0.07,0.68,metal,0,2.2,0);                  /* teto */
+  boxIn(g,1.02,0.09,0.68,metalDark,0,0.045,0);            /* base */
+  boxIn(g,0.9,0.05,0.5,rust,0,1.86,-0.02);                /* prateleira */
+  /* uniforme pendurado lá dentro, do seu tamanho */
+  boxIn(g,0.42,0.95,0.09,lam(null,0x1e3a32),-0.18,1.28,-0.2);
+  boxIn(g,0.3,0.34,0.07,lam(null,0xcfc4a8),-0.18,1.05,-0.15);
+  /* porta com FRESTAS na altura dos olhos: dá pra ver ele passar */
+  var door=new THREE.Group();door.position.set(-0.46,0,0.32);g.add(door);
+  boxIn(door,0.07,2.12,0.045,metal,0.035,1.08,0);
+  boxIn(door,0.07,2.12,0.045,metal,0.885,1.08,0);
+  boxIn(door,0.92,0.09,0.045,metal,0.46,2.1,0);
+  boxIn(door,0.92,0.72,0.045,metal,0.46,0.42,0);          /* parte sólida embaixo */
+  boxIn(door,0.92,0.14,0.045,metal,0.46,1.92,0);
+  for(var sl=0;sl<5;sl++)                                  /* frestas */
+   boxIn(door,0.8,0.055,0.04,metalDark,0.46,1.02+sl*0.17,0.012);
+  boxIn(door,0.05,0.22,0.06,MAT.chrome,0.8,1.08,0.05);     /* maçaneta */
+  boxIn(door,0.34,0.2,0.02,rust,0.46,0.62,0.035);          /* ferrugem */
+  collide(x-0.44,x+0.44,z-0.44,z+0.44);
+  var lk={group:g,door:door,x:x,z:z,fx:fx,fz:fz,cell:[c,r],
+   exitX:x+fx*0.95,exitZ:z+fz*0.95,doorOpen:0,ripped:false};
+  mazeItems.lockers.push(lk);return lk;}
+ buildLocker(11,7,"E");
+ buildLocker(1,5,"W");
+ buildLocker(13,9,"E");
+ buildLocker(9,11,"N");
+ mazeItems.lockerPos=[mazeItems.lockers[0].x,mazeItems.lockers[0].z];
  prop("wooden_crate",7,1,0,0.55,0.15,0.62,0.34); /* isqueiro em cima */
  prop("wooden_crate",5,3,-0.7,-0.6,0.4,1,0.5);
  prop("wooden_crate",5,3,-0.62,-0.52,0.9,0.72,0);
@@ -4259,14 +4659,25 @@ function buildMaze(){
    boxIn(mesh,0.2,0.07,0.06,MAT.darkMetal,0,0.48,0);}
   mazeItems.cans.push({mesh:mesh,x:x,z:z,taken:false,id:i});});
  var lighterG=new THREE.Group();
- lighterG.position.set(mazeCellX(7),0.6,mazeCellZ(1)+0.55);
+ lighterG.position.set(mazeCellX(7),0.62,mazeCellZ(1)+0.55);
+ lighterG.rotation.y=0.5;
  mazeGroup.add(lighterG);
- boxIn(lighterG,0.055,0.11,0.03,lam(null,0xb81e2e),0,0.055,0);
- boxIn(lighterG,0.05,0.035,0.032,MAT.chrome,0,0.125,0);
- var glint=new THREE.Mesh(new THREE.SphereGeometry(0.018,6,5),
-  psx(new THREE.MeshBasicMaterial({color:0xffd76a})));
- glint.position.y=0.16;lighterG.add(glint);
- mazeItems.lighter={mesh:lighterG,glint:glint,
+ /* maior e vermelho vivo: dá pra VER em cima da caixa, mesmo na névoa */
+ boxIn(lighterG,0.095,0.19,0.05,psx(new THREE.MeshLambertMaterial(
+  {color:0xd81e2e,emissive:0x55060c})),0,0.095,0);
+ boxIn(lighterG,0.085,0.055,0.052,MAT.chrome,0,0.215,0);
+ boxIn(lighterG,0.03,0.03,0.055,MAT.black,0.028,0.245,0);
+ var glint=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,6),
+  psx(new THREE.MeshBasicMaterial({color:0xffd76a,transparent:true,opacity:0.95})));
+ glint.position.y=0.3;lighterG.add(glint);
+ var lighterLight=new THREE.PointLight(0xff5a3c,3.2,4.2,1.7);
+ lighterLight.position.set(0,0.45,0);lighterG.add(lighterLight);
+ /* marco visual no beco: mão ensanguentada na parede atrás da caixa
+    + rastro de gotas levando até ela pelo corredor norte */
+ wallDecal("decal_blood_handprint_wall",7,1,"S",1.75,4.6);
+ decal("decal_blood_drop_trail_floor",6,1,0.017,1.57,1.3);
+ decal("decal_blood_drop_trail_floor",8,1,0.017,1.57,1.3);
+ mazeItems.lighter={mesh:lighterG,glint:glint,light:lighterLight,
   x:mazeCellX(7),z:mazeCellZ(1)+0.55,taken:false};
  mazeBuilt=true;}
 
@@ -4342,10 +4753,12 @@ function resetDay6(){
  G.d6={stage:null,bathT:10,bathWarn:{},cut:null,cutCam:null,
   mazeT:0,monsterState:null,monsterPath:null,pathT:0,lastKnown:null,
   loseT:0,slamT:0,stepT:0,screamT:0,breathT:0,transformT:0,
-  carryCan:false,hasLighter:false,poured:false,pouring:0,
-  exitArmUntil:0,fireOn:false,devourTriggered:false,flags:{}};
+  carryCan:false,hasLighter:!!G.ownedLighter,poured:false,pouring:0,
+  exitArmUntil:0,fireOn:false,devourTriggered:false,hidden:null,sawHide:false,sees:false,lockerAtk:0,entrySlamT:0,bathDoorOpen:false,fireT:30,ceilingFell:false,debrisFall:0,flags:{}};
  G.shake=0;
- if(thirdBody)thirdBody.visible=false;
+ if(thirdBody){thirdBody.visible=false;thirdBody.scale.setScalar(1);}
+ if(giantHand)giantHand.visible=false;
+ glitchBreak(0);
  if(policeBody)policeBody.visible=false;
  if(almeidaBody)almeidaBody.visible=false;
  if(vmCan)vmCan.visible=false;
@@ -4355,6 +4768,11 @@ function resetDay6(){
   if(c.mesh)c.mesh.visible=true;});
  if(mazeItems.lighter){mazeItems.lighter.taken=false;
   mazeItems.lighter.mesh.visible=true;}
+ if(mazeItems.facade)mazeItems.facade.visible=false;
+ (window.__bathProps||[]).forEach(function(o){o.visible=true;});
+ if(mazeItems.entryLeaf)mazeItems.entryLeaf.rotation.y=0;
+ (mazeItems.lockers||[]).forEach(function(lk){
+  lk.doorOpen=0;lk.ripped=false;lk.door.visible=true;lk.door.rotation.y=0;});
  if(fireProps.debris)fireProps.debris.visible=false;
  fireProps.emitters.forEach(function(e){e.on=false;
   if(e.baseRate)e.rate=e.baseRate;});
@@ -4373,7 +4791,9 @@ function startCutscene(name){
  $("clock").style.visibility="hidden";
  $("prompt").style.display="none";}
 function endCutscene(){
- G.d6.cut=null;G.d6.cutCam=null;setBlur(0);setMuffle(18000);
+ G.d6.cut=null;G.d6.cutCam=null;setBlur(0);setMuffle(18000);glitchBreak(0);
+ if(cutLight)cutLight.intensity=0;
+ if(giantHand)giantHand.visible=false;
  setBloodFx(0);setSmokeFx(0);
  $("objective").style.visibility="visible";
  $("clock").style.visibility="visible";setObjective();}
@@ -4402,32 +4822,69 @@ function applyCutCam(cut,keys,shakeAmp){
 /* alongamento contínuo: pescoço, tronco, braços e pernas esticando,
    cabeça tombando — deformação progressiva, sem troca instantânea */
 function poseElongate(p,k,t){
- poseStand(p,t,false);
- var u=p.userData;
- var hipY=0.92+0.34*k;
+ resetPose(p);
+ var u=p.userData,base=u.base;
+ /* alonga, mas o teto (2,5 m) contém: quadril sobe pouco, tronco
+    estica, e o PESCOÇO DOBRA pra frente/lado em vez de atravessar */
+ var hipY=0.92+0.16*k;
  u.hips.position.y=hipY;
  u.legL.hip.position.y=hipY;u.legR.hip.position.y=hipY;
  var legScale=hipY/0.92;
  u.legL.hip.scale.y=legScale;u.legR.hip.scale.y=legScale;
- u.legL.hip.rotation.z=0.05*k;u.legR.hip.rotation.z=-0.09*k;
- u.legR.hip.rotation.x=-0.34*k;u.legR.knee.rotation.x=0.48*k;
- u.torso.scale.set(1-0.22*k,1+0.42*k,1-0.15*k);
- u.torso.position.y=(p===stalker?0.36:0.29)*(1+0.42*k);
- u.neck.position.y=(p===stalker?0.72:0.58)*(1+0.42*k)+0.22*k;
- u.neckM.scale.y=1+2.6*k;
- u.headG.position.y=(p===stalker?0.44:0.22)+0.3*k;
- u.headG.rotation.z=0.55*k+Math.sin(t*7)*0.03*k;
- u.headG.rotation.x=0.28*k;
- u.hips.rotation.x=0.16*k;u.hips.rotation.z=0.07*k;
- u.armL.sh.scale.y=1+0.55*k;u.armR.sh.scale.y=1+0.55*k;
- u.armL.sh.rotation.z=0.1+0.3*k;u.armR.sh.rotation.z=-0.1-0.45*k;
- u.armL.el.rotation.x=-0.25-0.55*k;u.armR.el.rotation.x=-0.25-1.0*k;}
-function resetElongate(p){
- var u=p.userData;
- u.legL.hip.scale.y=1;u.legR.hip.scale.y=1;
- u.armL.sh.scale.y=1;u.armR.sh.scale.y=1;
- u.torso.scale.set(1,1,1);
- u.neckM.scale.y=1;}
+ u.legL.hip.rotation.z=0.045*k;u.legR.hip.rotation.z=-0.07*k;
+ u.legR.hip.rotation.x=-0.27*k;u.legR.knee.rotation.x=0.33*k;
+ u.torso.scale.set(1-0.18*k,1+0.3*k,1-0.12*k);
+ u.torso.position.y=base.torsoY*(1+0.3*k);
+ u.neck.position.y=base.neckY+base.torsoLen*0.3*k;
+ u.neckM.scale.y=1+1.15*k;
+ u.headG.position.y=base.headY+0.09*k;
+ /* a dobra: pescoço curva pra frente e pro lado, cabeça inclinada
+    olhando pra baixo, pro jogador — sem tocar o teto */
+ u.neck.rotation.x=0.58*k+Math.sin(t*5.3)*0.03*k;
+ u.neck.rotation.z=0.3*k;
+ u.headG.rotation.z=0.34*k+Math.sin(t*7)*0.025*k;
+ u.headG.rotation.x=-0.22*k;
+ u.hips.rotation.x=0.2*k;u.hips.rotation.z=0.055*k;
+ /* braços BEM longos, pendurados ao lado do corpo — nada de X nas costas */
+ u.armL.sh.scale.y=1+0.85*k;u.armR.sh.scale.y=1+0.85*k;
+ u.armL.sh.position.y=base.armY+base.torsoLen*0.3*k;
+ u.armR.sh.position.y=base.armY+base.torsoLen*0.3*k;
+ u.armL.sh.rotation.z=0.16*k;u.armR.sh.rotation.z=-0.16*k;
+ u.armL.sh.rotation.x=0.12*k;u.armR.sh.rotation.x=0.12*k;
+ u.armL.el.rotation.x=-0.16*k;u.armR.el.rotation.x=-0.2*k;
+ u.armL.el.rotation.z=0.05*k;u.armR.el.rotation.z=-0.05*k;}
+/* BRAÇOS COMO PERNAS: mãos plantadas no chão, corpo suspenso e
+   torcido se arrastando atrás da presa. Pernas arrastando atrás. */
+function poseArmCrawl(p,t,speed){
+ resetPose(p);
+ var u=p.userData,base=u.base;
+ var gt=t*7.5*(speed||1);
+ u.hips.position.y=0.8+Math.abs(Math.sin(gt))*0.05;
+ u.hips.rotation.x=0.32;u.hips.rotation.z=Math.sin(gt)*0.09;
+ u.torso.scale.set(0.88,1.22,0.92);
+ u.torso.position.y=base.torsoY*1.22;
+ u.neck.position.y=base.neckY+base.torsoLen*0.22;
+ u.neckM.scale.y=1.7;
+ u.headG.position.y=base.headY+0.05;
+ u.neck.rotation.x=-0.5;u.neck.rotation.z=0.24;
+ u.headG.rotation.x=-0.35;u.headG.rotation.z=0.3;
+ /* braços compridos demais viram as pernas da frente */
+ [u.armL,u.armR].forEach(function(arm,i){
+  var ph=gt+(i?Math.PI:0);
+  arm.sh.scale.y=1.62;
+  arm.sh.position.y=base.armY+base.torsoLen*0.22;
+  arm.sh.rotation.x=-0.95+Math.sin(ph)*0.62;
+  arm.sh.rotation.z=(i?-1:1)*0.22;
+  arm.el.rotation.x=-0.35-Math.max(0,Math.cos(ph))*0.55;
+  arm.el.rotation.z=0;});
+ /* pernas de verdade arrastando, joelhos errados */
+ u.legL.hip.position.y=u.hips.position.y;
+ u.legR.hip.position.y=u.hips.position.y;
+ u.legL.hip.rotation.x=0.55+Math.sin(gt+Math.PI)*0.3;
+ u.legR.hip.rotation.x=0.62+Math.sin(gt)*0.3;
+ u.legL.knee.rotation.x=0.85;u.legR.knee.rotation.x=0.7;
+ u.legL.hip.rotation.z=0.16;u.legR.hip.rotation.z=-0.2;}
+function resetElongate(p){resetPose(p);}
 
 /* ---------- CUTSCENE: mão no pescoço + tiro do policial ---------- */
 function startNeckCutscene(){
@@ -4520,7 +4977,8 @@ function updateNeckCut(cut,dt,t){
   subtitle("Policial Ramos: \u201CPOLÍCIA! SOLTA ELE! AGORA!\u201D",2.4);});
  /* BEAT 3 — tiro, solta, e OLHA pro policial */
  cutOnce(cut,"shot",8.25,function(){
-  SFX.gunshot([2.15,1.55,5.5]);G.shake=0.14;setMuffle(18000);
+  SFX.gunshot([2.15,1.55,5.5]);flashGun(policeBody);
+  G.shake=0.14;setMuffle(18000);
   setBlur(2.5,1.06);setBloodFx(0.16);
   burst(2.78,1.9,3.35,42,0x7c0a14,1.5,0.85,3.4,0.7);
   subtitle("O tiro estoura a madrugada. A mão abre. Você cai.",3.6);});
@@ -4553,20 +5011,22 @@ function updateNeckCut(cut,dt,t){
    policeBody.position.x-=dt*0.55;policeBody.position.z+=dt*2.7;
    policeBody.rotation.y=Math.atan2(-0.55,2.7);}
   if(tt>11.3&&stalker.visible){
-   poseElongate(stalker,1,t);
-   var u3=stalker.userData;
-   u3.headG.rotation.y=0.4;
-   u3.armL.sh.rotation.x=Math.sin(t*9)*0.9;
-   u3.armR.sh.rotation.x=-Math.sin(t*9)*0.9;
+   /* ele não corre: se arrasta com os BRAÇOS como pernas */
+   poseArmCrawl(stalker,t,1);
+   stalker.userData.headG.rotation.y=0.25;
    stalker.position.x-=dt*0.7;stalker.position.z+=dt*2.85;
-   stalker.rotation.y=Math.atan2(-0.7,2.85);}}
+   stalker.rotation.y=Math.atan2(-0.7,2.85);
+   if(Math.random()<dt*7)SFX.boneCrack(
+    [stalker.position.x,0.7,stalker.position.z]);}}
  cutOnce(cut,"gone",13.6,function(){
   stalker.visible=false;stalker.scale.setScalar(1);resetElongate(stalker);
   if(almeidaBody)almeidaBody.visible=false;
   policeBody.visible=false;
-  SFX.slam([7,1.2,8]);SFX.scream([8,1.7,8.5],0.55);
+  SFX.slam([7,1.2,8]);
   SFX.gunshot([6.5,1.5,8]);
-  subtitle("Lá fora: outro tiro, vidro, um grito que não é humano. Corre.",3.8);});
+  setTimeout(function(){SFX.guardScream([7.5,1.6,8.5]);},650);
+  setTimeout(function(){SFX.scream([8.5,1.8,9],0.5);},2100);
+  subtitle("Lá fora: outro tiro... e o Ramos GRITA. Um grito humano, curto. Depois, nada.",4.4);});
  if(tt>=15.3){
   endCutscene();
   if(cutLight)cutLight.intensity=0;
@@ -4581,6 +5041,11 @@ function updateNeckCut(cut,dt,t){
 /* ---------- 10 segundos pro banheiro ---------- */
 function updateRunBath(dt,t){
  var d6=G.d6;
+ if(!mazeBuilt){buildMaze();buildMazeViewmodel();}
+ if(mazeItems.facade)mazeItems.facade.visible=true;
+ (window.__bathProps||[]).forEach(function(o){o.visible=false;});
+ if(mazeItems.facadeGlow)
+  mazeItems.facadeGlow.intensity=4.2+Math.sin(t*2.6)*1.4;
  d6.bathT-=dt;
  if(d6.bathT<6.6&&!d6.bathWarn.w1){d6.bathWarn.w1=true;
   subtitle("Ramos, lá fora: “RAFA! ELE TÁ VINDO! BANHEIRO!”",3.2);
@@ -4594,30 +5059,34 @@ function updateRunBath(dt,t){
   subtitle("A PORTA DA FRENTE—",1.8);}
  heartT-=dt;
  if(heartT<=0){heartT=clamp(d6.bathT*0.09,0.34,0.8);SFX.heart();}
- if(G.player.x<-6.05){enterMaze();return;}
+ if(G.player.x<-6.85){enterMaze();return;} /* trigger DENTRO do corredor */
  if(d6.bathT<=0)startDinerDeath();}
 
 /* ---------- entrar no labirinto ---------- */
 function enterMaze(){
  if(G.d6.stage==="maze")return;
- SFX.door();SFX.lock();
- fadeTo(1,420,function(){
-  G.phase="sixth";G.d6.stage="maze";G.d6.mazeT=0;
-  G.d6.monsterState="waiting";G.d6.transformT=0;
-  teleport(mazeCellX(MAZE.start[0]),mazeCellZ(MAZE.start[1])+0.55,0);
-  G.player.eye=1.65;G.player.pitch=0;G.crouch=false;
-  scene.fog.density=fogDensity(1.12);
-  ambient.intensity=0.52;
-  setBloodFx(0);setSmokeFx(0);
-  ceilLights.forEach(function(L){L.intensity=0;});
-  counterLight.intensity=0;
-  G.battery=Math.max(G.battery,72);
-  if(!G.flashOn)toggleFlash();
-  fadeTo(0,700);
-  setTimeout(function(){SFX.slam([mazeCellX(1),1.4,mazeCellZ(11)+1.2]);
-   G.shake=0.1;glitchPulse(200);},650);
-  subtitle("Você tranca a porta... e o banheiro não é mais o banheiro. Paredes gigantes. Névoa. Sangue velho.",6);
-  setObjective();saveGame();});}
+ if(!mazeBuilt){buildMaze();buildMazeViewmodel();resetDay6();
+  if(mazeItems.facade)mazeItems.facade.visible=true;}
+ /* SEM fade: voce atravessou a porta e o banheiro ja era o labirinto */
+ G.phase="sixth";G.d6.stage="maze";G.d6.mazeT=0;
+ G.d6.monsterState="waiting";G.d6.transformT=0;
+ teleport(mazeCellX(MAZE.start[0]),mazeCellZ(MAZE.start[1])+0.55,0);
+ G.player.eye=1.65;G.player.pitch=0;G.crouch=false;
+ scene.fog.density=fogDensity(1.12);
+ ambient.intensity=0.52;
+ setBloodFx(0);setSmokeFx(0);
+ ceilLights.forEach(function(L){L.intensity=0;});
+ counterLight.intensity=0;
+ G.battery=Math.max(G.battery,72);
+ if(!G.flashOn)toggleFlash();
+ if(mazeItems.facade)mazeItems.facade.visible=false;
+ (window.__bathProps||[]).forEach(function(o){o.visible=true;});
+ if(mazeItems.entryLeaf)mazeItems.entryLeaf.rotation.y=-1.85;
+ G.d6.entrySlamT=0.5; /* a porta fecha atras: voce esta dentro */
+ subtitle(G.d6.hasLighter
+  ?"Você atravessa a porta \u2014 e o banheiro não é mais o banheiro. Paredes gigantes. Névoa. Sangue velho. O isqueiro comprado pesa no bolso."
+  :"Você atravessa a porta \u2014 e o banheiro não é mais o banheiro. Paredes gigantes. Névoa. Sangue velho. Sem isqueiro: procura um brilho vermelho sobre uma caixa no corredor norte \u2014 ou sai sem fogo.",6.5);
+ setObjective();saveGame();}
 function triggerTransform(){
  var d6=G.d6;
  if(d6.monsterState!=="waiting")return;
@@ -4674,16 +5143,88 @@ function updateTransform(dt,t){
   SFX.scream([thirdBody.position.x,2.1,thirdBody.position.z],0.95);
   setObjective();}}
 
+/* ---------- esconder no armário + CONE DE VISÃO frontal ----------
+   Ele só enxerga o que está NA FRENTE dele (cone ~124°), com linha de
+   visão livre. Atrás dele, você não existe — até encostar. */
+function monsterSeesPlayer(){
+ var d6=G.d6;
+ if(!thirdBody||!thirdBody.visible)return false;
+ var mp=thirdBody.position;
+ var dx=G.player.x-mp.x,dz=G.player.z-mp.z,dist=Math.hypot(dx,dz);
+ if(d6.hidden){
+  /* dentro do armário: só sabe se VIU você entrar, ou se a lanterna
+     vazando pelas frestas entregar você de perto */
+  if(d6.sawHide)return true;
+  if(G.flashOn&&dist<6.5&&mazeLOS(mp.x,mp.z,G.player.x,G.player.z)){
+   var fxh=Math.sin(thirdBody.rotation.y),fzh=Math.cos(thirdBody.rotation.y);
+   if(dist<0.01||(dx*fxh+dz*fzh)/dist>0.45)return true;}
+  return false;}
+ if(dist>16.5)return false;
+ if(!mazeLOS(mp.x,mp.z,G.player.x,G.player.z))return false;
+ if(dist<1.5)return true; /* encostou: sente você */
+ var fx=Math.sin(thirdBody.rotation.y),fz=Math.cos(thirdBody.rotation.y);
+ var dot=dist<0.01?1:(dx*fx+dz*fz)/dist;
+ return dot>0.47;} /* ~62° pra cada lado do eixo frontal */
+function hideInLocker(lk){
+ var d6=G.d6;
+ if(d6.hidden||lk.ripped)return;
+ var witnessed=monsterSeesPlayer()||
+  (thirdBody&&thirdBody.visible&&
+   Math.hypot(G.player.x-thirdBody.position.x,
+    G.player.z-thirdBody.position.z)<6.5&&
+   mazeLOS(thirdBody.position.x,thirdBody.position.z,G.player.x,G.player.z)&&
+   monsterSeesPlayer());
+ d6.hidden=lk;d6.sawHide=!!witnessed;
+ teleport(lk.x-lk.fx*0.04,lk.z-lk.fz*0.04,Math.atan2(-lk.fx,-lk.fz));
+ G.player.eye=1.52;G.crouch=false;
+ lk.doorOpen=1; /* fecha (anima no updateMaze) */
+ SFX.door();SFX.lock();
+ setMuffle(750);
+ subtitle(witnessed
+  ?"Você se enfia no armário... mas ele VIU. Os passos vêm direto pra cá."
+  :"Porta fechada. Frestas na altura dos olhos. Não respira alto — e apaga a lanterna.",5);
+ setObjective();}
+function exitLocker(){
+ var d6=G.d6,lk=d6.hidden;
+ if(!lk)return;
+ d6.hidden=null;d6.sawHide=false;
+ teleport(lk.exitX,lk.exitZ,Math.atan2(-lk.fx,-lk.fz));
+ G.player.eye=1.65;lk.doorOpen=0.85;
+ SFX.door();setMuffle(18000);
+ if(monsterSeesPlayer()){
+  G.d6.monsterState="chase";G.d6.lastKnown=[G.player.x,G.player.z];
+  SFX.scream([thirdBody.position.x,2.1,thirdBody.position.z],0.95);
+  subtitle("Ele viu você sair. CORRE.",3.5);}
+ else subtitle("Você sai do armário. O corredor está vazio... por enquanto.",4);
+ setObjective();}
+
 /* ---------- perseguição no labirinto ---------- */
 function updateMaze(dt,t){
  var d6=G.d6;
  d6.mazeT+=dt;
- if(mazeItems.lighter&&mazeItems.lighter.glint)
-  mazeItems.lighter.glint.material.color.setHex(
-   Math.sin(t*5)>0?0xffd76a:0x8a6a20);
- mazeItems.emergLights.forEach(function(L,i){
+ if(mazeItems.lighter&&!mazeItems.lighter.taken){
+  var lp=0.5+0.5*Math.sin(t*4.2);
+  if(mazeItems.lighter.glint){
+   mazeItems.lighter.glint.material.color.setHex(lp>0.45?0xffe89a:0xff9a3c);
+   var gs=1+lp*0.9;mazeItems.lighter.glint.scale.set(gs,gs,gs);
+   mazeItems.lighter.glint.position.y=0.3+lp*0.05;}
+  if(mazeItems.lighter.light)
+   mazeItems.lighter.light.intensity=2.2+lp*2.6;}
+ (mazeItems.emergLights||[]).forEach(function(L,i){
   L.intensity=3.6+Math.sin(t*2.3+i*2.1)*1.5
    +(Math.random()<dt*2?-2.4:0);});
+ if(d6.entrySlamT>0){d6.entrySlamT-=dt;
+  if(mazeItems.entryLeaf)
+   mazeItems.entryLeaf.rotation.y=lerp(mazeItems.entryLeaf.rotation.y,
+    d6.entrySlamT<0.18?0:-1.85,Math.min(1,dt*(d6.entrySlamT<0.18?26:4)));
+  if(d6.entrySlamT<=0){
+   SFX.slam([mazeCellX(1),1.4,mazeCellZ(11)+1.2]);SFX.lock();
+   G.shake=0.1;glitchPulse(200);
+   subtitle("A porta bate atrás de você. Trancada. Não é mais o banheiro.",4.5);}}
+ (mazeItems.lockers||[]).forEach(function(lk){
+  var want=(d6.hidden===lk)?0:(lk.doorOpen>0?lk.doorOpen*1.85:0);
+  lk.door.rotation.y=lerp(lk.door.rotation.y,want,Math.min(1,dt*7));
+  if(d6.hidden!==lk&&lk.doorOpen>0)lk.doorOpen=Math.max(0,lk.doorOpen-dt*0.25);});
  if(d6.monsterState==="waiting"){
   var distStart=Math.hypot(G.player.x-mazeCellX(1),
    G.player.z-mazeCellZ(11));
@@ -4695,22 +5236,30 @@ function updateMaze(dt,t){
  var dx=G.player.x-mp.x,dz=G.player.z-mp.z;
  var dist=Math.hypot(dx,dz);
  var los=mazeLOS(mp.x,mp.z,G.player.x,G.player.z);
- if(los){d6.lastKnown=[G.player.x,G.player.z];d6.loseT=0;
+ var sees=monsterSeesPlayer();d6.sees=sees;
+ if(sees){d6.lastKnown=d6.hidden&&d6.sawHide
+   ?[d6.hidden.exitX,d6.hidden.exitZ]:[G.player.x,G.player.z];
+  d6.loseT=0;
   if(d6.monsterState==="search"){
    d6.monsterState="chase";
-   SFX.scream([mp.x,2.1,mp.z],0.9);}}
+   SFX.scream([mp.x,2.1,mp.z],0.9);
+   if(!d6.hidden)subtitle("Ele te viu. CORRE — ou some da frente dele.",3.5);}}
  else d6.loseT+=dt;
- if(d6.monsterState==="chase"&&d6.loseT>5.5&&dist>9){
+ if(d6.monsterState==="chase"&&!sees&&d6.loseT>3.2){
   d6.monsterState="search";
-  subtitle("Os passos errados somem na névoa. Por enquanto.",4);}
+  subtitle(d6.hidden
+   ?"Os passos passam pelo armário... e seguem. Ele não sabe. Por enquanto."
+   :"Ele perdeu você de vista. Some da frente dele e fica quieto.",4.5);}
  /* caminho pela grade */
  d6.pathT-=dt;
  if(d6.pathT<=0){d6.pathT=0.38;
-  var target=d6.monsterState==="chase"
-   ?[G.player.x,G.player.z]:(d6.lastKnown||[G.player.x,G.player.z]);
+  var target=(d6.monsterState==="chase"&&d6.sees)
+   ?(d6.hidden&&d6.sawHide?[d6.hidden.exitX,d6.hidden.exitZ]
+     :[G.player.x,G.player.z])
+   :(d6.lastKnown||[G.player.x,G.player.z]);
   d6.monsterPath=mazePath(mp.x,mp.z,target[0],target[1]);
   if(d6.monsterPath&&d6.monsterPath.length>1)d6.monsterPath.shift();}
- var speed=d6.monsterState==="chase"?3.32:2.25;
+ var speed=(d6.monsterState==="chase"&&(d6.sees||d6.loseT<2.2))?3.32:2.3;
  if(d6.poured)speed+=0.22;
  var moving=0;
  if(d6.slamT>0){d6.slamT-=dt;speed=0;}
@@ -4767,7 +5316,7 @@ function updateMaze(dt,t){
  if(d6.screamT<=0){d6.screamT=rand(7,12);
   if(dist<19)SFX.scream([mp.x,2.1,mp.z],0.92);}
  heartT-=dt;
- if(heartT<=0){heartT=clamp(dist*0.055,0.34,0.95);SFX.heart();}
+ if(heartT<=0){heartT=clamp(dist*(d6.hidden?0.04:0.055),0.3,0.95);SFX.heart();}
  /* derramando gasolina: ele sente o cheiro */
  if(d6.pouring>0){d6.pouring-=dt;
   if(vmCan)vmCan.rotation.x=0.1+Math.sin(t*9)*0.05+0.85;
@@ -4778,7 +5327,26 @@ function updateMaze(dt,t){
    if(vmCan){vmCan.visible=false;vmCan.rotation.x=0.1;}
    subtitle("Gasolina derramada na porta. Agora o isqueiro. RÁPIDO.",4.5);
    SFX.scream([mp.x,2.1,mp.z],0.95);setObjective();}}
- if(dist<1.02&&(los||dist<0.72)&&!G.uiOpen&&d6.monsterState==="chase")
+ /* ele viu você se esconder: arranca a porta do armário */
+ if(d6.hidden&&d6.sawHide&&dist<1.75&&!d6.lockerAtk){
+  d6.lockerAtk=1.15;
+  SFX.slam([d6.hidden.x,1.3,d6.hidden.z]);G.shake=0.13;glitchBreak(0.7);
+  subtitle("A porta do armário ENTORTA pra dentro. Ele sabe.",3.5);}
+ if(d6.lockerAtk>0){
+  d6.lockerAtk-=dt;glitchBreak(0.55+Math.random()*0.4);
+  if(Math.random()<dt*9)SFX.boneCrack([mp.x,1.6,mp.z]);
+  if(d6.hidden)d6.hidden.door.rotation.y=
+   Math.sin(t*47)*0.14*(1.15-d6.lockerAtk);
+  if(d6.lockerAtk<=0){
+   var lk2=d6.hidden;
+   if(lk2){lk2.ripped=true;lk2.door.visible=false;
+    burst(lk2.exitX,1.3,lk2.exitZ,42,0x8a8578,1.6,0.8,3,0.5);}
+   d6.hidden=null;d6.sawHide=false;setMuffle(18000);glitchBreak(0);
+   SFX.scream([mp.x,2.1,mp.z],1);G.shake=0.16;
+   subtitle("Ele arranca a porta e te puxa pra fora pelo pescoço.",4);
+   startMazeDeath();return;}}
+ if(!d6.hidden&&dist<1.02&&(d6.sees||dist<0.72)&&!G.uiOpen&&
+    d6.monsterState==="chase")
   startMazeDeath();}
 
 /* ---------- interações do labirinto ---------- */
@@ -4788,7 +5356,10 @@ function mazeExitInteract(){
  if(d6.pouring>0)return;
  if(d6.poured){
   if(!d6.hasLighter){
-   subtitle("A gasolina está na porta. Falta fogo. Acha um isqueiro no labirinto.",4.5);
+   var nowP=performance.now();
+   if(nowP<d6.exitArmUntil){startDevourWalk();return;}
+   d6.exitArmUntil=nowP+5200;SFX.lock();
+   subtitle("A gasolina está na porta, mas falta fogo. Acha o isqueiro (brilho vermelho, corredor norte) — ou interage de novo pra sair sem queimar. Ele vem atrás.",6);
    return;}
   startFireFinale();return;}
  if(d6.carryCan){
@@ -4811,12 +5382,16 @@ function startDevourWalk(){
   ceilLights.forEach(function(L){L.intensity=7;});
   counterLight.intensity=4;
   teleport(-6.55,-3,-Math.PI/2);G.player.eye=1.65;
+  if(mazeItems.facade)mazeItems.facade.visible=false;
   doorState.backTarget=-1.4;backDoorCollider.on=false;
   fadeTo(0,900);
-  subtitle("Banheiro. O banheiro de verdade. Você escapou. Só sair da loja.",5);
+  subtitle("Banheiro. O banheiro de verdade. Você escapou do labirinto sem queimar nada. Só sair da loja... não olha pra trás.",5.5);
   setObjective();});}
 
-/* ================= FINAL FOGO ================= */
+/* ================= FINAL FOGO — JOGÁVEL =================
+   Acendeu: você sai pelo banheiro com a loja pegando fogo e JOGA a
+   cena. Porta da frente = teto cai na frente. Janela = escapa.
+   Demorar = ele te pega e vocês queimam juntos. */
 function startFireFinale(){
  var d6=G.d6;
  d6.stage="finale";
@@ -4827,184 +5402,288 @@ function startFireFinale(){
   SFX.scream([thirdBody?thirdBody.position.x:0,2.1,
    thirdBody?thirdBody.position.z:0],1);
   G.shake=0.1;},520);
- startCutscene("fire");}
-function updateFireCut(cut,dt,t){
- var d6=G.d6;
+ startCutscene("fireIgnite");}
+function updateFireIgniteCut(cut,dt,t){
  var ex=mazeCellX(MAZE.exit[0]),ez=mazeCellZ(MAZE.exit[1]);
- if(cut.t<2.6){
-  applyCutCam(cut,[
-   [0,ex,1.65,ez+0.75,0,0.05,0],
-   [1.2,ex,1.6,ez+0.35,0,0,0.04],
-   [2.6,ex,1.62,ez-0.5,0,-0.05,-0.03]],0.02);
-  if(cut.t>0.55&&Math.random()<dt*26)
-   spawnParticle(ex+rand(-0.55,0.55),rand(0.1,1.4),ez-0.95,
-    rand(-0.3,0.3),rand(1.4,2.6),rand(-0.2,0.5),rand(0.4,0.9),
-    Math.random()<0.4?0xffd76a:0xff6a1e,-0.5,0.96);
-  cutOnce(cut,"fadeMaze",1.9,function(){fadeTo(1,650);});
-  return;}
- cutOnce(cut,"dinerFire",2.6,function(){
-  /* saiu pela porta do labirinto = banheiro da loja, pegando fogo */
-  teleport(-7.05,-3,-Math.PI/2);G.player.eye=1.65;
+ applyCutCam(cut,[
+  [0,ex,1.65,ez+0.75,0,0.05,0],
+  [1.1,ex,1.6,ez+0.3,0,0,0.04],
+  [2.1,ex,1.62,ez-0.55,0,-0.05,-0.03]],0.02);
+ if(cut.t>0.55&&Math.random()<dt*30)
+  spawnParticle(ex+rand(-0.55,0.55),rand(0.1,1.5),ez-0.95,
+   rand(-0.3,0.3),rand(1.5,2.8),rand(-0.2,0.5),rand(0.4,0.9),
+   Math.random()<0.4?0xffd76a:0xff6a1e,-0.5,0.96);
+ cutOnce(cut,"fadeMaze",1.55,function(){fadeTo(1,600);});
+ if(cut.t>=2.35){
+  endCutscene();
+  /* saiu pela porta do labirinto = banheiro da loja, pegando fogo.
+     A partir daqui é VOCÊ jogando, sem cutscene. */
+  var d6=G.d6;
+  d6.stage="fireExit";d6.fireT=30;d6.ceilingFell=false;d6.debrisFall=0;
+  teleport(-6.7,-3,-Math.PI/2);G.player.eye=1.65;G.player.pitch=0;
+  if(mazeItems.facade)mazeItems.facade.visible=false;
+  (window.__bathProps||[]).forEach(function(o){o.visible=true;});
+  doorState.backTarget=-1.7;backDoorCollider.on=false;
   scene.fog.density=fogDensity(1.12);ambient.intensity=0.42;
   ceilLights.forEach(function(L){L.intensity=2;});
   d6.fireOn=true;
-  fireProps.emitters.forEach(function(e){e.on=true;});
+  fireProps.emitters.forEach(function(e){e.on=true;e.rate=e.baseRate;});
   fireProps.lights.forEach(function(l){l.intensity=15;});
+  if(fireProps.debris)fireProps.debris.visible=false;
   if(thirdBody){thirdBody.visible=true;
-   thirdBody.position.set(-7.55,0,-3.62);
-   thirdBody.rotation.y=Math.PI/2;}
+   thirdBody.position.set(-7.7,0,-3.6);thirdBody.rotation.y=Math.PI/2;}
   if(vmLighter)vmLighter.visible=false;
-  fadeTo(0,500);
+  fadeTo(0,450);
   SFX.whoosh([-6.4,1.3,-3]);SFX.scream([-7.4,2,-3.5],0.95);
-  subtitle("Você sai pelo banheiro da loja — e o fogo vem junto. TUDO pegando fogo.",5);});
+  subtitle("Você sai pelo banheiro — e o fogo vem junto. A LOJA INTEIRA pegando fogo. SAI DAQUI.",5.5);
+  setObjective();}}
+function updateFireExit(dt,t){
+ var d6=G.d6;
+ d6.fireT-=dt;
+ var elapsed=30-d6.fireT,smokeK=clamp(elapsed/26,0,1);
+ /* fumaça e calor: visão embaçando até não dar mais */
+ setSmokeFx(0.12+smokeK*0.68);
+ setBlur(smokeK*5.2,1-smokeK*0.3);
+ if(Math.random()<dt*(0.5+smokeK*1.6))SFX.cough();
+ heartT-=dt;
+ if(heartT<=0){heartT=clamp(d6.fireT*0.03,0.34,0.8);SFX.heart();}
+ fireProps.lights.forEach(function(l,i){
+  l.intensity=13+Math.sin(t*11+i*2.4)*3.4+Math.random()*2.4;});
+ if(Math.random()<dt*1.7)
+  noiseBurst(1.3,650,"bandpass",0.15,0.55,0,[G.player.x,1.4,G.player.z]);
+ /* teto caindo na frente da porta */
+ if(d6.debrisFall>0&&fireProps.debris){
+  d6.debrisFall-=dt;
+  fireProps.debris.position.y=Math.max(0.42,
+   fireProps.debris.position.y-dt*4.2);
+  if(Math.random()<dt*20)
+   spawnParticle(3+rand(-0.7,0.7),rand(0.3,1.6),3.5+rand(-0.4,0.4),
+    rand(-0.3,0.3),rand(1.2,2.2),rand(-0.3,0.3),rand(0.35,0.8),
+    0xff6a1e,-0.5,0.96);}
+ /* ele vem queimando atrás de você, cada vez mais rápido */
+ if(thirdBody&&thirdBody.visible){
+  var mp=thirdBody.position;
+  var dx=G.player.x-mp.x,dz=G.player.z-mp.z,dist=Math.hypot(dx,dz);
+  var speed=elapsed<6?0.42:1.08+smokeK*0.62;
+  if(dist>0.9){
+   mp.x+=dx/dist*speed*dt;mp.z+=dz/dist*speed*dt;
+   mp.x=clamp(mp.x,-7.8,5.5);mp.z=clamp(mp.z,-3.6,3.6);}
+  thirdBody.rotation.y=Math.atan2(dx,dz);
+  poseThird(thirdBody,t,{speed:0.9,open:1.1,tongue:0.8,crouch:0.24});
+  if(Math.random()<dt*24)
+   spawnParticle(mp.x+rand(-0.35,0.35),rand(0.4,2.3),mp.z+rand(-0.35,0.35),
+    rand(-0.25,0.25),rand(1.2,2.3),rand(-0.25,0.25),
+    rand(0.35,0.8),Math.random()<0.4?0xffd76a:0xff5a14,-0.5,0.96);
+  if(dist<1.05){startBurnDeath();return;}}
+ if(d6.fireT<14&&!d6.flags.fireWarn){d6.flags.fireWarn=true;
+  subtitle("A fumaça tá te apagando. A VITRINE. AGORA.",4);}
+ if(d6.fireT<=0)startBurnDeath();}
+function fireDoorInteract(){
+ var d6=G.d6;
+ if(!d6.ceilingFell){
+  d6.ceilingFell=true;d6.debrisFall=1.1;
+  if(fireProps.debris){fireProps.debris.visible=true;
+   fireProps.debris.position.set(3,2.45,3.5);
+   fireProps.debris.rotation.z=0.22;}
+  SFX.slam([3,1.6,3.6]);SFX.whoosh([3,1.2,3.5]);G.shake=0.14;
+  burst(3,2.1,3.5,52,0x9a8a72,1.5,1,2.6,0.2);
+  subtitle("Você puxa a porta — e um pedaço do TETO cai pegando fogo na frente dela. NÃO DÁ PRA SAIR POR ALI.",5);
+  setObjective();}
+ else subtitle("O teto bloqueia a porta, pegando fogo. A vitrine. SÓ A VITRINE.",3.5);}
+function fireWindowInteract(){
+ if(G.d6.cut)return;
+ G.d6.stage="finale";
+ startCutscene("fireEscape");}
+function updateFireEscapeCut(cut,dt,t){
  var F=Math.PI;
  applyCutCam(cut,[
-  [2.6,-7.05,1.65,-3,-Math.PI/2,0,0],
-  [4.4,-6.1,1.62,-2.95,-Math.PI/2+0.25,0.03,0.05],
-  [6.4,-4.2,1.6,-2.2,-1.95,0.02,-0.06],
-  [8.6,-1.4,1.62,-0.7,-2.55,0,0.05],
-  [10.6,1.5,1.6,1.3,-2.95,0.02,-0.04],
-  [12.0,2.55,1.58,2.45,F,0.05,0],
-  [13.4,2.4,1.55,2.3,2.35,0.12,0.1],
-  [15.2,0.6,1.66,1.9,1.15,0.05,-0.06],
-  [16.8,-0.85,1.78,2.75,F-0.15,0.02,0],
-  [17.55,-1,1.62,3.85,F,-0.05,0.14],
-  [18.3,-1,0.95,4.95,F+0.1,0.3,-0.3],
-  [19.6,-1,0.52,5.95,0.06,0.22,0.24],
-  [23.5,-0.9,0.55,6.15,0.02,0.14,0.1],
-  [27.5,-0.85,0.6,6.3,0,0.1,0.04]],cut.t<17.5?0.028:0.01);
- /* ele queimando atrás, gritando */
- if(thirdBody&&thirdBody.visible&&cut.t<16.5){
-  var chaseK=clamp((cut.t-3.4)/9,0,1);
-  thirdBody.position.x=lerp(-7.55,-3.4,chaseK);
-  thirdBody.position.z=lerp(-3.62,2.9,chaseK*chaseK);
-  thirdBody.rotation.y=Math.atan2(
-   (G.d6.cutCam?G.d6.cutCam.x:0)-thirdBody.position.x,
-   (G.d6.cutCam?G.d6.cutCam.z:0)-thirdBody.position.z);
-  poseThird(thirdBody,t,{speed:cut.t<13?0.85:0.15,
-   open:1.1,tongue:0.8,crouch:0.22});
-  if(Math.random()<dt*22)
-   spawnParticle(thirdBody.position.x+rand(-0.35,0.35),
-    rand(0.4,2.3),thirdBody.position.z+rand(-0.35,0.35),
-    rand(-0.25,0.25),rand(1.2,2.2),rand(-0.25,0.25),
-    rand(0.35,0.8),Math.random()<0.4?0xffd76a:0xff5a14,-0.5,0.96);}
- cutOnce(cut,"smoke",6.5,function(){
-  subtitle("Fumaça na garganta. A visão turva. A porta — a porta!",4);});
- if(cut.t>5.5&&cut.t<17.6){
-  var smokeK=clamp((cut.t-5.5)/8,0,1);
-  setSmokeFx(smokeK*0.55);setBlur(smokeK*3.4,1-smokeK*0.18);
-  if(Math.random()<dt*0.8)SFX.cough();}
- cutOnce(cut,"ceiling",11.9,function(){
-  fireProps.debris.visible=true;
-  fireProps.debris.position.set(3,2.45,3.5);
-  fireProps.debris.rotation.z=0.22;
-  SFX.slam([3,1.6,3.6]);G.shake=0.13;
-  burst(3,2.1,3.5,46,0x9a8a72,1.4,1,2.6,0.2);
-  subtitle("Um pedaço do teto cai na frente da porta. NÃO DÁ PRA SAIR POR ALI.",4.2);});
- if(fireProps.debris.visible&&cut.t>11.9&&cut.t<13)
-  fireProps.debris.position.y=Math.max(0.42,
-   fireProps.debris.position.y-dt*3.4);
- cutOnce(cut,"glassAim",15.4,function(){
-  subtitle("O vidro da vitrine. É o único caminho. SE JOGA.",3.4);});
- cutOnce(cut,"glass",17.55,function(){
+  [0,-1,1.62,3.1,F,0,0],
+  [0.7,-1,1.66,3.85,F,-0.05,0.12],
+  [1.35,-1,0.95,4.95,F+0.1,0.3,-0.3],
+  [2.4,-1,0.52,5.95,0.06,0.22,0.24],
+  [5.5,-0.9,0.55,6.15,0.02,0.14,0.1],
+  [9,-0.85,0.6,6.3,0,0.1,0.04]],0.02);
+ cutOnce(cut,"glass",0.68,function(){
   if(windowGlass&&windowGlass["-1"])windowGlass["-1"].visible=false;
   SFX.glassBreak([-1,1.5,4]);G.shake=0.15;
-  setSmokeFx(0.12);setBlur(1.2,1);
+  setSmokeFx(0.1);setBlur(1.1,1);
   burst(-1,1.5,4.05,64,0xbfe0ea,2.2,0.95,3.4,0.6);
   subtitle("Vidro, chuva, asfalto. Você está fora.",4);});
- cutOnce(cut,"police",19.4,function(){
-  carGroup.visible=true;carState.active=false;
-  carGroup.position.set(3.4,0,8.9);carGroup.rotation.y=Math.PI/2.25;
-  fireProps.policeLights.visible=true;
-  fireProps.policeLights.position.set(3.4,1.32,8.9);
-  fireProps.policeLight.position.set(3.4,1.7,8.6);
-  SFX.siren([3.4,1.4,8.9]);
-  subtitle("Sirenes. Luzes vermelhas e azuis na chuva.",4.4);});
- if(cut.t>19.4){
-  var flashK=Math.sin(t*9)>0;
-  fireProps.barR.material.color.setHex(flashK?0xff2233:0x550a12);
+ cutOnce(cut,"sirens",2.6,function(){
+  if(fireProps.policeLights){fireProps.policeLights.visible=true;
+   fireProps.policeLights.position.set(-6.5,1.05,9.5);}
+  SFX.siren([-6,1.2,9]);});
+ if(cut.t>2.6&&fireProps.policeLights){
+  var flashK=Math.floor(t*3.2)%2===0;
+  fireProps.barR.material.color.setHex(flashK?0xff3344:0x550a14);
   fireProps.barB.material.color.setHex(flashK?0x0a1a55:0x2a55ff);
+  fireProps.policeLight.position.set(-6.5,1.4,9.5);
   fireProps.policeLight.color.setHex(flashK?0xff3344:0x3355ff);
   fireProps.policeLight.intensity=13;}
- cutOnce(cut,"silhouette",22.6,function(){
+ cutOnce(cut,"silhouette",4.6,function(){
   if(thirdBody){thirdBody.visible=true;
    thirdBody.position.set(-3,0,3.15);thirdBody.rotation.y=0;}
   subtitle("Dentro do fogo, parado no booth do fundo: ele. Olhando de volta pra você.",5);});
- if(cut.t>22.6&&thirdBody&&thirdBody.visible){
+ if(cut.t>4.6&&thirdBody&&thirdBody.visible){
   poseThird(thirdBody,t,{speed:0,open:0.55,tongue:0.3,crouch:0.3});
   if(Math.random()<dt*18)
    spawnParticle(-3+rand(-0.4,0.4),rand(0.4,2.4),3.15+rand(-0.3,0.3),
     rand(-0.2,0.2),rand(1.1,2),rand(-0.2,0.2),rand(0.35,0.8),
     0xff6a1e,-0.5,0.96);}
- cutOnce(cut,"collapse",25.8,function(){
+ cutOnce(cut,"collapse",7.6,function(){
   SFX.slam([-1,2,2]);SFX.whoosh([-2,1.6,2.6]);
   G.shake=0.12;glitchPulse(260);
   fireProps.emitters.forEach(function(e){e.rate*=1.7;});
   burst(-2,2.2,2.8,90,0xff8a2a,2.4,1.1,-0.4,1.4);
   if(thirdBody)thirdBody.visible=false;
   subtitle("O teto desaba. O neon morre. A Parada 47 queima até o fim.",5);});
- /* luz do fogo tremulando */
  fireProps.lights.forEach(function(l,i){
   l.intensity=13+Math.sin(t*11+i*2.4)*3.4+Math.random()*2.4;});
- if(cut.t>8&&Math.random()<dt*1.6)
-  noiseBurst(1.4,650,"bandpass",0.16,0.55,0,[0,1.4,0]);
- if(cut.t>=28.6){
+ if(cut.t>=10.6){
   endCutscene();setSmokeFx(0);
-  fadeTo(1,1500,function(){showEnding("fogo");});}}
+  fadeTo(1,1400,function(){showEnding("fogo");});}}
+function startBurnDeath(){
+ if(G.d6.cut)return;
+ G.d6.stage="finale";
+ SFX.scream([thirdBody?thirdBody.position.x:0,2,thirdBody?thirdBody.position.z:0],1);
+ G.shake=0.15;glitchBreak(0.7);
+ subtitle("Ele te pega no meio do fogo. Vocês queimam juntos.",4);
+ startCutscene("burnDeath");}
+function updateBurnDeathCut(cut,dt,t){
+ var px=G.player.x,pz=G.player.z;
+ var yawTo=thirdBody?Math.atan2(-(thirdBody.position.x-px),
+  -(thirdBody.position.z-pz)):Math.PI;
+ applyCutCam(cut,[
+  [0,px,1.6,pz,yawTo,0,0],
+  [0.8,px,1.15,pz,yawTo+0.25,0.3,0.5],
+  [1.8,px,0.45,pz,yawTo+0.08,0.55,0.85],
+  [4.2,px,0.38,pz,yawTo,0.66,0.9]],0.05);
+ if(thirdBody&&thirdBody.visible){
+  thirdBody.position.x=lerp(thirdBody.position.x,
+   px+Math.sin(yawTo+Math.PI)*0.95,Math.min(1,dt*3));
+  thirdBody.position.z=lerp(thirdBody.position.z,
+   pz+Math.cos(yawTo+Math.PI)*0.95,Math.min(1,dt*3));
+  thirdBody.rotation.y=Math.atan2(px-thirdBody.position.x,
+   pz-thirdBody.position.z);
+  poseThird(thirdBody,t,{speed:0.3,open:1.2,tongue:0.9,crouch:0.5});
+  if(Math.random()<dt*30)
+   spawnParticle(px+rand(-0.5,0.5),rand(0.2,1.8),pz+rand(-0.5,0.5),
+    rand(-0.25,0.25),rand(1.3,2.4),rand(-0.25,0.25),
+    rand(0.35,0.85),Math.random()<0.4?0xffd76a:0xff5a14,-0.5,0.96);}
+ var dk=clamp(cut.t/3.4,0,1);
+ setSmokeFx(0.5+dk*0.5);setBlur(3+dk*6,1-dk*0.72);
+ setBloodFx(dk*0.55);glitchBreak(0.35+dk*0.55);
+ cutOnce(cut,"black",4.4,function(){
+  fadeTo(1,320);glitchBreak(0);
+  setTimeout(function(){playSample("breath",0.4,{dur:2.4});},1200);});
+ if(cut.t>=7.2){
+  endCutscene();setSmokeFx(0);setBloodFx(0);
+  showEnding("queimado");}}
 
-/* ================= FINAL DEVORADO ================= */
+/* ================= FINAL DEVORADO =================
+   Cai no chão, é ARRASTADO rente ao piso (câmera baixa, mão dele
+   segurando no quadro, atrito + ossos), e no banheiro a cara dele
+   primeiro VAZA partículas vermelhas das rachaduras, depois abre. */
 function startDevourCut(){
  G.d6.stage="finale";G.d6.devourTriggered=true;
- thirdBody.visible=true;
+ thirdBody.visible=true;thirdBody.scale.setScalar(0.9);
  thirdBody.position.set(2.1,0,1.15);thirdBody.rotation.y=Math.PI;
- SFX.scareHit();G.shake=0.1;
- subtitle("Uma mão enorme fecha no seu ombro e te puxa pra trás.",3.6);
+ if(giantHand){giantHand.visible=true;giantHand.scale.setScalar(0.42);}
+ if(G.flashOn)toggleFlash();
+ SFX.scareHit();G.shake=0.14;glitchBreak(0.8);
+ subtitle("Uma mão enorme fecha no seu tornozelo. Você CAI.",3.6);
  startCutscene("devour");}
 function updateDevourCut(cut,dt,t){
- var F=Math.PI;
+ /* câmera rente ao piso sendo puxada pro banheiro */
  applyCutCam(cut,[
-  [0,2.7,1.65,2.75,F,0,0],
-  [0.9,2.55,1.6,2.45,2.25,0.06,0.14],
-  [2.2,1.2,1.58,1.5,1.35,0.04,-0.1],
-  [4.2,-2.2,1.55,-0.9,0.75,0.02,0.08],
-  [6.0,-5.2,1.5,-2.7,0.15,0.05,-0.06],
-  [7.4,-6.2,1.48,-3,Math.PI/2-0.35,0.02,0],
-  [8.8,-6.32,1.45,-3,Math.PI/2,0.14,0.05],
-  [10.6,-6.4,1.42,-3,Math.PI/2,0.2,-0.04]],0.035);
+  [0,2.7,1.65,2.75,Math.PI,0,0],
+  [0.55,2.62,0.62,2.68,2.5,0.32,0.52],
+  [1.1,2.45,0.4,2.5,2.15,0.42,-0.38],
+  [2.6,1.1,0.38,1.35,1.7,0.4,0.3],
+  [4.4,-1.6,0.4,-0.4,1.15,0.38,-0.34],
+  [6.2,-4.3,0.42,-2.2,0.8,0.36,0.28],
+  [7.6,-5.55,0.45,-2.95,Math.PI/2,0.34,-0.18],
+  [8.8,-5.52,0.5,-3,Math.PI/2+0.24,0.56,0.06],
+  [11.5,-5.55,0.54,-3,Math.PI/2+0.26,0.58,-0.04],
+  [14.2,-5.58,0.56,-3,Math.PI/2+0.28,0.6,0.03]],0.045);
+ var cam=G.d6.cutCam||{x:2.7,z:2.75};
+ if(cutLight){cutLight.position.set(cam.x,2.1,cam.z);
+  cutLight.color.setHex(0xff9a86);cutLight.intensity=9;}
  if(thirdBody.visible){
-  var k=clamp(cut.t/7.4,0,1);
-  thirdBody.position.x=lerp(2.1,-7.85,k);
-  thirdBody.position.z=lerp(1.15,-3,k*k);
-  thirdBody.rotation.y=Math.atan2(
-   (G.d6.cutCam?G.d6.cutCam.x:0)-thirdBody.position.x,
-   (G.d6.cutCam?G.d6.cutCam.z:0)-thirdBody.position.z);
-  var faceK=clamp((cut.t-6.8)/3.2,0,1);
-  poseThird(thirdBody,t,{speed:cut.t<7.4?0.8:0.08,
-   open:0.35+faceK*1.05,tongue:faceK,crouch:0.34});
-  if(cut.t>7.6&&Math.random()<dt*9)
-   burst(-7.1,1.55,-3,7,0x8e0e1a,0.7,0.7,2.6,0.3);}
- cutOnce(cut,"drag",2.4,function(){
-  SFX.slam([0,0.5,0.5]);
-  subtitle("Você bate nos booths sendo arrastado pro banheiro. Ninguém ouve.",4);});
- cutOnce(cut,"face",7.6,function(){
-  SFX.scream([-7.3,1.9,-3],1);G.shake=0.09;
-  subtitle("A cara dele ABRE. Pétalas de carne. Dentes em tudo. Uma língua gigante vindo pra você.",4.6);});
- if(cut.t>8.6){var dk=clamp((cut.t-8.6)/2,0,1);
-  setBloodFx(dk*0.55);setBlur(dk*4,1-dk*0.4);}
- cutOnce(cut,"black",10.7,function(){
-  fadeTo(1,280);SFX.scream([-7.3,1.9,-3],0.9);
+  var k=clamp(cut.t/7.6,0,1),ke=k*k*(3-2*k);
+  thirdBody.position.x=lerp(2.1,-7.85,ke);
+  thirdBody.position.z=lerp(1.15,-3,ke);
+  thirdBody.rotation.y=Math.atan2(cam.x-thirdBody.position.x,
+   cam.z-thirdBody.position.z);
+  /* ESTÁGIOS da cara: fechada vazando -> rachando -> ABRE */
+  var leakK=clamp((cut.t-8.4)/2.2,0,1);
+  var faceK=clamp((cut.t-10.6)/2.6,0,1);
+  poseThird(thirdBody,t,{speed:cut.t<7.6?0.85:0.08,
+   open:0.16+leakK*0.22+faceK*0.95,
+   tongue:faceK,crouch:cut.t<7.6?0.4:0.66});
+  var u3=thirdBody.userData;
+  if(cut.t>=8.8){ /* cara centrada no quadro enquanto vaza/abre */
+   u3.neckG.rotation.z=0.1;u3.headG.rotation.z=0.16;
+   u3.headG.rotation.x=0.42;}
+  if(cut.t<8.8){ /* braço estendido segurando você */
+   u3.armR.sh.rotation.x=-1.15;u3.armR.el.rotation.x=-0.25;}
+  var hp=new THREE.Vector3();
+  u3.headG.getWorldPosition(hp);
+  if(cut.t>8.4&&cut.t<13.4)
+   faceLeak(hp.x,hp.y,hp.z+0.15,dt,26+leakK*70+faceK*60);
+  if(cut.t>11.8&&Math.random()<dt*10)
+   burst(hp.x,hp.y-0.1,hp.z+0.2,8,0x8e0e1a,0.8,0.7,2.6,0.3);}
+ /* mão dele segurando, visível no quadro, dedos agarrando */
+ if(giantHand&&giantHand.visible){
+  var dragK=clamp(cut.t/7.6,0,1);
+  if(cut.t<8.8){
+   giantHand.position.set(
+    lerp(cam.x,thirdBody.position.x,0.4)+0.28,0.2,
+    lerp(cam.z,thirdBody.position.z,0.4)+0.18);
+   giantHand.rotation.set(1.15,Math.atan2(
+    thirdBody.position.x-cam.x,thirdBody.position.z-cam.z),0.4);
+   poseGiantHand(t,0.82);}
+  else giantHand.visible=false;}
+ /* sons do arrasto: atrito no piso + ossos */
+ if(cut.t>0.6&&cut.t<8.2){
+  cut.dragT=(cut.dragT||0)-dt;
+  if(cut.dragT<=0){cut.dragT=0.48;
+   SFX.dragBody([cam.x,0.25,cam.z]);
+   if(Math.random()<0.4)SFX.boneCrack([cam.x,0.4,cam.z]);
+   burst(cam.x,0.08,cam.z,5,0x6e0a14,0.5,0.6,2.4,0.15);}}
+ glitchBreak(cut.t<1.2?0.75:cut.t>10.6?clamp((cut.t-10.6)/2.6,0,1)*0.85:0.12);
+ cutOnce(cut,"fall",0.55,function(){
+  SFX.slam([cam.x,0.4,cam.z]);SFX.boneCrack([cam.x,0.5,cam.z]);
+  G.shake=0.15;setBloodFx(0.3);
+  subtitle("O chão vem rápido demais. Ele te arrasta pelos booths.",4);});
+ cutOnce(cut,"drag",3.2,function(){
+  subtitle("Roupa rasgando no piso. Unhas no azulejo. Ninguém ouve.",4);});
+ cutOnce(cut,"leak",8.6,function(){
+  SFX.scream([-7.3,1.9,-3],0.55);G.shake=0.06;
+  subtitle("No banheiro, ele para. A cara dele racha... e começa a VAZAR vermelho.",4.6);});
+ cutOnce(cut,"face",10.8,function(){
+  SFX.scream([-7.3,1.9,-3],1);G.shake=0.11;
+  if(Math.random()<1)SFX.boneCrack([-7.3,1.9,-3]);
+  subtitle("A cara ABRE. Pétalas de carne. Dentes em tudo. Uma língua gigante vindo pra você.",4.6);});
+ if(cut.t>12.2){var dk=clamp((cut.t-12.2)/1.9,0,1);
+  setBloodFx(0.3+dk*0.62);setBlur(dk*4.5,1-dk*0.45);}
+ cutOnce(cut,"black",14.3,function(){
+  fadeTo(1,280);glitchBreak(0);SFX.scream([-7.3,1.9,-3],0.9);
   setTimeout(function(){SFX.breath();},900);
   setTimeout(function(){playSample("breath",0.5,{dur:2.6});},2100);});
- if(cut.t>=13.4){
+ if(cut.t>=17){
   endCutscene();setBloodFx(0);
   showEnding("devorado");}}
 
-/* ================= MORTES BRUTAIS ================= */
+/* ================= MORTES BRUTAIS =================
+   Mão gigante cheia de bocas + imagem quebrando + ossos. */
 function startMazeDeath(){
  if(G.d6.cut)return;
  G.d6.stage="finale";G.d6.monsterState=null;
+ if(giantHand){giantHand.visible=true;giantHand.scale.setScalar(0.92);}
+ if(G.flashOn)toggleFlash();
  SFX.scream([thirdBody.position.x,2.1,thirdBody.position.z],1);
- SFX.slam([G.player.x,0.6,G.player.z]);G.shake=0.16;
+ SFX.slam([G.player.x,0.6,G.player.z]);G.shake=0.17;glitchBreak(0.9);
  startCutscene("mazeDeath");}
 function updateMazeDeathCut(cut,dt,t){
  var px=G.player.x,pz=G.player.z;
@@ -5012,31 +5691,57 @@ function updateMazeDeathCut(cut,dt,t){
   -(thirdBody.position.z-pz));
  applyCutCam(cut,[
   [0,px,1.65,pz,yawTo,0,0],
-  [0.55,px,0.85,pz,yawTo+0.3,0.42,0.55],
-  [1.15,px,0.34,pz,yawTo+0.12,0.62,0.85],
-  [3.4,px,0.3,pz,yawTo,0.7,0.9],
-  [5.2,px,0.28,pz,yawTo-0.08,0.74,0.92]],0.05);
+  [0.5,px,0.95,pz,yawTo+0.34,0.36,0.6],
+  [1.1,px,0.36,pz,yawTo+0.1,0.58,0.88],
+  [3.6,px,0.32,pz,yawTo,0.66,0.92],
+  [6.2,px,0.3,pz,yawTo-0.06,0.7,0.94]],0.055);
+ var cam=G.d6.cutCam||{x:px,z:pz};
+ if(cutLight){cutLight.position.set(px,2.2,pz);
+  cutLight.color.setHex(0xff9a86);cutLight.intensity=10;}
  if(thirdBody.visible){
   var k=clamp(cut.t/1.3,0,1);
-  thirdBody.position.x=lerp(thirdBody.position.x,px+Math.sin(yawTo+Math.PI)*0.85,k*0.5+0.02);
-  thirdBody.position.z=lerp(thirdBody.position.z,pz+Math.cos(yawTo+Math.PI)*0.85,k*0.5+0.02);
+  thirdBody.position.x=lerp(thirdBody.position.x,
+   px+Math.sin(yawTo+Math.PI)*1.15,k*0.5+0.02);
+  thirdBody.position.z=lerp(thirdBody.position.z,
+   pz+Math.cos(yawTo+Math.PI)*1.15,k*0.5+0.02);
   thirdBody.rotation.y=Math.atan2(px-thirdBody.position.x,
    pz-thirdBody.position.z);
-  poseThird(thirdBody,t,{speed:0.25,open:0.6+clamp(cut.t/2.6,0,1)*0.75,
-   tongue:clamp(cut.t/3,0,1),crouch:0.5});
-  if(cut.t>1.2&&Math.random()<dt*13)
-   burst(px,0.55,pz,11,0x8e0e1a,1.25,0.8,3.2,0.7);}
- cutOnce(cut,"claw",1.25,function(){
-  SFX.slam([px,0.5,pz]);G.shake=0.15;setBloodFx(0.62);
-  subtitle("Garras. Peso demais em cima de você. O labirinto gira.",3.4);});
- if(cut.t>2.6){var dk=clamp((cut.t-2.6)/2.2,0,1);
-  setBlur(dk*6,1-dk*0.75);setBloodFx(0.62+dk*0.3);}
- cutOnce(cut,"black",4.9,function(){
-  fadeTo(1,240);
+  var leakK=clamp((cut.t-1.6)/1.8,0,1);
+  var faceK=clamp((cut.t-3.2)/2.2,0,1);
+  poseThird(thirdBody,t,{speed:0.25,
+   open:0.3+leakK*0.25+faceK*0.85,tongue:faceK,crouch:0.52});
+  var hp=new THREE.Vector3();
+  thirdBody.userData.headG.getWorldPosition(hp);
+  if(cut.t>1.6&&cut.t<6.4)faceLeak(hp.x,hp.y,hp.z,dt,30+leakK*60);
+  if(cut.t>3.4&&Math.random()<dt*12)
+   burst(px,0.5,pz,11,0x8e0e1a,1.25,0.8,3.2,0.7);}
+ /* a MÃO GIGANTE vem de cima e fecha em você */
+ if(giantHand&&giantHand.visible){
+  var hk=clamp(cut.t/1.5,0,1),hke=hk*hk*(3-2*hk);
+  giantHand.position.set(
+   lerp(thirdBody.position.x,px,hke*0.52),
+   lerp(2.4,1.18,hke)+Math.sin(t*7)*0.03,
+   lerp(thirdBody.position.z,pz,hke*0.52));
+  giantHand.rotation.set(0.9,Math.atan2(px-thirdBody.position.x,
+   pz-thirdBody.position.z),0.25);
+  poseGiantHand(t,0.15+hke*0.8);
+  if(cut.t>1.5&&Math.random()<dt*3.2)
+   SFX.mouthChomp([px,0.9,pz]);}
+ glitchBreak(cut.t<1.4?0.9:0.35+clamp((cut.t-3.2)/2.4,0,1)*0.6);
+ cutOnce(cut,"grab",0.85,function(){
+  SFX.slam([px,0.5,pz]);SFX.boneCrack([px,0.8,pz]);
+  SFX.boneCrack([px,0.6,pz]);G.shake=0.16;setBloodFx(0.34);
+  subtitle("A mão fecha. Bocas mastigando nos dedos. Ossos cedendo.",3.8);});
+ cutOnce(cut,"leak",1.9,function(){
+  subtitle("A cara dele vaza vermelho pelas rachaduras... e abre.",3.6);});
+ if(cut.t>4.2){var dk=clamp((cut.t-4.2)/2.2,0,1);
+  setBlur(dk*6,1-dk*0.78);setBloodFx(0.34+dk*0.45);}
+ cutOnce(cut,"black",6.6,function(){
+  fadeTo(1,240);glitchBreak(0);
   setTimeout(function(){SFX.scream([px,1.6,pz],0.8);},500);
   setTimeout(function(){playSample("breath",0.55,{dur:2.8});},1900);
   setTimeout(function(){SFX.boneCrack([px,0.8,pz]);},3100);});
- if(cut.t>=8.4){
+ if(cut.t>=9.6){
   endCutscene();setBloodFx(0);
   showEnding("mortoLabirinto");}}
 function startDinerDeath(){
@@ -5045,41 +5750,58 @@ function startDinerDeath(){
  doorState.frontTarget=-1.95;
  stalker.visible=true;stalker.scale.setScalar(1.16);
  stalker.position.set(3,0,4.5);stalker.rotation.y=Math.PI;
- SFX.scareHit();SFX.bell();G.shake=0.12;
+ if(giantHand){giantHand.visible=true;giantHand.scale.setScalar(1.0);
+  if(G.flashOn)toggleFlash();
+  giantHand.position.set(3,1.5,4.6);}
+ SFX.scareHit();SFX.bell();G.shake=0.13;glitchBreak(0.85);
  subtitle("Você não correu. Ele voltou.",2.8);
  startCutscene("dinerDeath");}
 function updateDinerDeathCut(cut,dt,t){
  var px=G.player.x,pz=G.player.z;
- var yawTo=Math.atan2(-(3-px),-(3.6-pz));
+ var yawTo=Math.atan2(-(3-px),-(3.8-pz));
  applyCutCam(cut,[
   [0,px,1.65,pz,yawTo,0,0],
-  [0.8,px,1.72,pz,yawTo+0.15,-0.18,0.1],
-  [2.0,px,1.85,pz,yawTo-0.1,-0.3,-0.12],
-  [3.6,px,1.9,pz,yawTo,-0.38,0.08],
-  [5.0,px,1.2,pz,yawTo+0.4,0.35,0.7]],0.06);
+  [1.4,px,1.62,pz,yawTo+0.06,-0.06,0.05],
+  [2.6,px,1.7,pz,yawTo-0.05,-0.16,-0.08],
+  [3.4,px,1.35,pz,yawTo+0.2,0.22,0.42],
+  [4.4,px,0.42,pz,yawTo+0.35,0.55,0.8],
+  [6.6,px,0.36,pz,yawTo+0.2,0.62,0.86]],0.05);
+ if(cutLight){cutLight.position.set(px,2.2,pz+0.6);
+  cutLight.color.setHex(0xaac8e8);cutLight.intensity=8;}
+ /* silhueta na porta, imóvel demais, enquanto a mão vem */
  if(stalker.visible){
   poseStalkerStand(stalker,t);
   var u=stalker.userData;
-  u.armR.sh.rotation.x=-1.52;u.armR.el.rotation.x=-0.05;
-  u.armL.sh.rotation.x=-1.1;u.armL.el.rotation.x=-0.7;
-  u.headG.rotation.z=0.66;u.headG.rotation.x=0.34;
-  var targetZ=pz+1.05;
-  stalker.position.z=lerp(stalker.position.z,targetZ,dt*3.2);
-  stalker.position.x=lerp(stalker.position.x,px,dt*3.2);
+  u.headG.rotation.z=0.62;u.headG.rotation.x=0.3;
   stalker.rotation.y=Math.atan2(px-stalker.position.x,
-   pz-stalker.position.z);
-  if(cut.t>1&&Math.random()<dt*8)
-   burst(px,1.45,pz+0.4,7,0x8e0e1a,0.9,0.7,3,0.4);}
- cutOnce(cut,"choke2",0.85,function(){
-  SFX.choke();setMuffle(380);
-  subtitle("A mão fecha de novo. Dessa vez não tem policial.",3.6);});
- if(cut.t>1.4){var dk=clamp((cut.t-1.4)/3,0,1);
-  setBlur(dk*8,1-dk*0.72);setBloodFx(dk*0.55);}
- cutOnce(cut,"black",4.7,function(){
-  fadeTo(1,260);SFX.slam([px,0.5,pz]);
+   pz-stalker.position.z);}
+ /* MÃO GIGANTE do tamanho do jogador, cheia de bocas, vindo da porta */
+ if(giantHand&&giantHand.visible){
+  var hk=clamp((cut.t-0.7)/2.5,0,1),hke=hk*hk*(3-2*hk);
+  var hx=lerp(3,px,hke*0.68),hz=lerp(4.55,pz,hke*0.68);
+  giantHand.position.set(hx+Math.sin(t*3.1)*0.05*(1-hke),
+   lerp(1.55,1.05,hke)+Math.sin(t*5.3)*0.04,hz);
+  giantHand.rotation.set(0.12,Math.atan2(px-3,pz-4.55),0.18);
+  poseGiantHand(t,0.08+hke*0.85);
+  if(cut.t>1&&Math.random()<dt*4)SFX.mouthChomp([hx,1.2,hz]);
+  if(cut.t>3.2&&Math.random()<dt*8)
+   burst(px,1.0,pz,8,0x8e0e1a,0.95,0.75,3,0.4);}
+ glitchBreak(0.3+clamp(cut.t/4.4,0,1)*0.7);
+ cutOnce(cut,"hand",1.1,function(){
+  SFX.scream([3,1.8,4.2],0.85);G.shake=0.09;
+  subtitle("Não é ele que vem. É a MÃO. Do seu tamanho. Cheia de bocas.",4);});
+ cutOnce(cut,"grab",3.3,function(){
+  SFX.slam([px,0.7,pz]);SFX.boneCrack([px,1,pz]);
+  SFX.boneCrack([px,0.7,pz]);SFX.choke();setMuffle(360);
+  G.shake=0.17;setBloodFx(0.32);
+  subtitle("Os dedos fecham. As bocas mordem. A imagem quebra junto com você.",4);});
+ if(cut.t>4.4){var dk=clamp((cut.t-4.4)/2.1,0,1);
+  setBlur(dk*8,1-dk*0.75);setBloodFx(0.32+dk*0.5);}
+ cutOnce(cut,"black",6.7,function(){
+  fadeTo(1,260);glitchBreak(0);SFX.slam([px,0.5,pz]);
   setTimeout(function(){playSample("breath",0.55,{dur:2.8});},1100);
   setTimeout(function(){SFX.boneCrack([px,1,pz]);},2300);});
- if(cut.t>=7.6){
+ if(cut.t>=9.6){
   endCutscene();setBloodFx(0);
   if(stalker)stalker.scale.setScalar(1);
   showEnding("mortoDiner");}}
@@ -5091,16 +5813,19 @@ function updateDay6(dt,t){
  if(d6.cut){
   d6.cut.t+=dt;
   if(d6.cut.name==="neck")updateNeckCut(d6.cut,dt,t);
-  else if(d6.cut.name==="fire")updateFireCut(d6.cut,dt,t);
+  else if(d6.cut.name==="fireIgnite")updateFireIgniteCut(d6.cut,dt,t);
+  else if(d6.cut.name==="fireEscape")updateFireEscapeCut(d6.cut,dt,t);
+  else if(d6.cut.name==="burnDeath")updateBurnDeathCut(d6.cut,dt,t);
   else if(d6.cut.name==="devour")updateDevourCut(d6.cut,dt,t);
   else if(d6.cut.name==="mazeDeath")updateMazeDeathCut(d6.cut,dt,t);
   else if(d6.cut.name==="dinerDeath")updateDinerDeathCut(d6.cut,dt,t);
   return;}
  if(d6.stage==="runBath")updateRunBath(dt,t);
  else if(d6.stage==="maze")updateMaze(dt,t);
+ else if(d6.stage==="fireExit")updateFireExit(dt,t);
  else if(d6.stage==="devourWalk"){
   d6.devourT=(d6.devourT||0)+dt;
-  if(!d6.devourTriggered&&((G.player.z>2.05&&G.player.x>0.4)
+  if(!d6.devourTriggered&&((G.player.z>1.55&&G.player.x>0.2)
    ||d6.devourT>28))
    startDevourCut();
   heartT-=dt;
@@ -5315,8 +6040,16 @@ function candidates(){
  else if(G.phase==="sixth"){
   var d6=G.d6;
   if(d6.stage==="runBath"){
-   var bathIt=add(-5.9,-3,2.1,"ENTRAR NO BANHEIRO E SE TRANCAR",
-    function(){enterMaze();});
+   var bathIt=add(-5.9,-3,2.1,
+    d6.bathDoorOpen?"ENTRA. SE TRANCA LÁ DENTRO.":"ABRIR A PORTA DO BANHEIRO",
+    function(){
+     if(!d6.bathDoorOpen){
+      d6.bathDoorOpen=true;
+      doorState.backTarget=-1.95;backDoorCollider.on=false;
+      SFX.door();
+      if(mazeItems.facade)mazeItems.facade.visible=true;
+      subtitle("Atrás da porta não tem banheiro. Tem um corredor gigante, névoa e sangue velho. ENTRA.",4.5);}
+     else subtitle("ENTRA. Ele tá vindo.",2.5);});
    bathIt.prio=1.2;
    add(3,3.55,1.9,"Porta da frente",function(){
     SFX.lock();
@@ -5328,7 +6061,7 @@ function candidates(){
      subtitle("Não abre. Não é mais a porta do banheiro. Segue o labirinto.",4.5);});
    mazeItems.cans.forEach(function(can){
     if(can.taken)return;
-    add(can.x,can.z,1.7,"Pegar galão de gasolina",function(){
+    add(can.x,can.z,2.1,"Pegar galão de gasolina",function(){
      if(G.d6.carryCan){
       subtitle("Você já está com um galão na mão. Um basta — se achar a saída.",4);
       return;}
@@ -5337,27 +6070,35 @@ function candidates(){
      subtitle("Galão cheio. Pesado, cheirando a gasolina. Agora: saída e fogo.",4.5);
      setObjective();});});
    if(mazeItems.lighter&&!mazeItems.lighter.taken)
-    add(mazeItems.lighter.x,mazeItems.lighter.z,1.7,"Pegar isqueiro",
+    add(mazeItems.lighter.x,mazeItems.lighter.z,2.4,"Pegar isqueiro vermelho (brilhando na caixa)",
      function(){
       mazeItems.lighter.taken=true;
       mazeItems.lighter.mesh.visible=false;
       G.d6.hasLighter=true;SFX.lighter();refreshHands();
-      subtitle("Isqueiro vermelho. Funciona. Agora falta queimar alguma coisa.",4.5);
+      subtitle("Isqueiro vermelho. Funciona. Agora falta queimar alguma coisa — ou sair sem fogo.",4.5);
       setObjective();});
-   if(mazeItems.lockerPos)
-    add(mazeItems.lockerPos[0]-0.5,mazeItems.lockerPos[1],1.7,
-     "Armário enferrujado",function(){
-      SFX.door();
-      subtitle("Uniformes de todos os tamanhos, pendurados. Um deles tem um crachá: RAFA.",5);});
+   if(d6.hidden){
+    var exitLk=add(G.player.x,G.player.z,2.5,"Sair do armário",exitLocker);
+    exitLk.prio=1.3;}
+   else (mazeItems.lockers||[]).forEach(function(lk){
+    if(lk.ripped)return;
+    var lkIt=add(lk.exitX,lk.exitZ,2.1,"Esconder no armário",function(){
+     hideInLocker(lk);});
+    lkIt.prio=0.55;});
    add(mazeCellX(13)-0.72,mazeCellZ(2)+0.55,1.8,
     "Barril de óleo",function(){
      subtitle("Barril cheio, pesado demais pra carregar correndo. O galão é o que importa.",4.5);});
    var exitIt=add(mazeCellX(MAZE.exit[0]),mazeCellZ(MAZE.exit[1])-0.45,2.0,
-    d6.poured?(d6.hasLighter?"ACENDER A GASOLINA":"Porta com gasolina (falta fogo)"):
+    d6.poured?(d6.hasLighter?"ACENDER A GASOLINA":"Porta com gasolina — sair sem fogo?"):
     d6.carryCan?"Derramar gasolina na porta de saída":
-    "Abrir a porta de saída",
+    "Abrir a porta de saída (sem queimar)",
     function(){mazeExitInteract();});
    exitIt.prio=0.9;}
+  else if(d6.stage==="fireExit"){
+   var fdIt=add(3,3.55,2.1,d6.ceilingFell?"Porta bloqueada pelo teto em chamas":"Abrir a porta da frente",
+    fireDoorInteract);fdIt.prio=1.1;
+   var fwIt=add(-1,3.55,2.2,"SE JOGAR PELA VITRINE",fireWindowInteract);
+   fwIt.prio=1.15;}
   else if(d6.stage==="devourWalk"){
    add(3,3.55,2.0,"Sair da loja",function(){startDevourCut();});
    add(-5.9,-3,1.8,"Banheiro",function(){
@@ -5376,7 +6117,13 @@ function candidates(){
  return list;}
 function toggleBackDoor(){
  if(doorState.backLocked){subtitle("Trancado. E vai continuar trancado.",3.5);SFX.lock();return;}
- if(G.phase==="sixth"&&G.d6.stage==="runBath"){enterMaze();return;}
+ if(G.phase==="sixth"&&G.d6.stage==="runBath"){
+  if(!G.d6.bathDoorOpen){G.d6.bathDoorOpen=true;
+   doorState.backTarget=-1.95;backDoorCollider.on=false;SFX.door();
+   if(mazeItems.facade)mazeItems.facade.visible=true;
+   subtitle("Atrás da porta não tem banheiro. Tem um corredor gigante, névoa e sangue velho. ENTRA.",4.5);}
+  else subtitle("ENTRA. Ele tá vindo.",2.5);
+  return;}
  if(G.day>=6){SFX.lock();
   subtitle("Trancado. E o pinga-pinga parou. Isso é pior.",4);return;}
  if(G.day<4&&G.phase!=="secret"){
@@ -5566,7 +6313,7 @@ function bindInput(){
   var s=loadSave();if(!s)return;
   resetWorldVisuals();
   var keepSound=soundMode;G=newState();soundMode=keepSound;
-  G.money=s.money;G.tray=s.tray;G.trayState=s.tray?"counter":"none";
+  G.money=s.money;G.tray=s.tray;G.trayState=s.tray?"counter":"none";G.ownedLighter=!!s.ownedLighter;
   G.rep=s.rep;G.notesFound=s.notesFound||[];
   G.servedTotal=s.servedTotal||0;G.cupStock=s.cupStock===undefined?8:s.cupStock;
   G.bossDebts=s.bossDebts||[];G.debtLog=s.debtLog||[];
@@ -5608,6 +6355,11 @@ function bindInput(){
  $("nbCups").onclick=function(){if(ghostClick())return;
   if(G.money>=15){G.money-=15;G.cupStock+=6;SFX.cash();syncCupPile();
    subtitle("Pacote de xícaras na pilha. Agora são "+G.cupStock+" limpas.",3.5);
+   renderNotebook();setObjective();saveGame();}};
+ $("nbLighter").onclick=function(){if(ghostClick())return;
+  if(!G.ownedLighter&&G.money>=25){G.money-=25;G.ownedLighter=true;SFX.cash();SFX.lighter();
+   if(G.d6)G.d6.hasLighter=true;
+   subtitle("Isqueiro vermelho no bolso. Testa: acende. Você não sabe por que sente que vai precisar dele.",5);
    renderNotebook();setObjective();saveGame();}};
  $("readClose").onclick=function(){if(ghostClick())return;showScreen(null);setObjective();};
  $("photoClose").onclick=function(){if(ghostClick())return;SFX.paper();showScreen(null);setObjective();};
@@ -5757,7 +6509,7 @@ function toMenu(){resetWorldVisuals();
  ceilLights.forEach(function(L){L.intensity=14;});counterLight.intensity=7;
  ambient.intensity=0.5;setNeon(true);
  if(finalBody)finalBody.visible=false;
- if(observerBody)observerBody.visible=false;G.silhouette=null;
+ if(observerBody)observerBody.visible=false;G.silhouette=null;observerLight.intensity=0;observerCold.intensity=0;
  if(stalker)stalker.visible=false;
  if(typeof resetDay6==="function")resetDay6();
  $("hud").style.display="none";$("touch").style.display="none";$("btnPause").style.display="none";
@@ -5788,9 +6540,14 @@ function depenetrate(){ /* se um teleporte te deixou dentro de um móvel, empurr
   if(!moved)break;}}
 function movePlayer(dt){
  if(G.uiOpen||G.paused||G.boothMoment||(G.d6&&G.d6.cut))return;
+ if(G.d6&&G.d6.hidden)return; /* dentro do armário: só olhar pelas frestas */
  if(G.player.lying){
   if(Math.abs(G.joy.x)>0.25||Math.abs(G.joy.y)>0.25||G.keys["w"]||G.keys["a"]||G.keys["s"]||G.keys["d"])standUp();
   return;}
+ if(!isFinite(G.player.yaw))G.player.yaw=0;
+ if(!isFinite(G.player.x)||!isFinite(G.player.z)){
+  G.player.x=G.phase==="sixth"?-4.7:0;G.player.z=G.phase==="sixth"?-3:0;}
+ if(!isFinite(G.joy.x))G.joy.x=0;if(!isFinite(G.joy.y))G.joy.y=0;
  var f=0,s=0;
  if(G.keys["w"]||G.keys["arrowup"])f+=1;
  if(G.keys["s"]||G.keys["arrowdown"])f-=1;
@@ -5800,7 +6557,7 @@ function movePlayer(dt){
  var len=Math.hypot(f,s);if(len>1){f/=len;s/=len;}
  depenetrate();
  if(!len)return;
- var speed=G.phase==="flee"?3.6:(G.phase==="sixth"&&G.d6.stage==="runBath")?3.55:(G.phase==="sixth"&&G.d6.stage==="maze")?(G.crouch?1.6:3.18):(G.crouch?1.45:2.55);
+ var speed=G.phase==="flee"?3.6:(G.phase==="sixth"&&(G.d6.stage==="runBath"||G.d6.stage==="fireExit"))?3.55:(G.phase==="sixth"&&G.d6.stage==="maze")?(G.crouch?1.6:3.18):(G.crouch?1.45:2.55);
  var sin=Math.sin(G.player.yaw),cos=Math.cos(G.player.yaw);
  var dx=(-sin*f+cos*s)*speed*dt,dz=(-cos*f-sin*s)*speed*dt;
  var r=0.28;
@@ -5946,16 +6703,19 @@ function update(dt,t){
  /* FASE 2: observador na vitrine (dia 3) — some se encarar ou sair pra ver */
  if(G.silhouette){poseObserver(G.silhouette,t);
   G.events.silhouetteT-=dt;
-  if(lookingAt(-3.4,6.2,0.4))G.events.observerStare+=dt;
+  if(lookingAt(-3.55,4.92,0.42))G.events.observerStare+=dt;
   else G.events.observerStare=Math.max(0,G.events.observerStare-dt*0.5);
-  if(G.events.observerStare>2.4)
+  if(G.events.observerStare>4.6)
    vanishObserver("Você encarou. Ele não está mais lá. A chuva continua batendo onde ele estava.");
   else if(dist2(3,3.6)<3.2)
    vanishObserver("Você chegou na porta. Lá fora, só chuva e pegadas molhadas se afastando.");
-  else if(G.events.silhouetteT<=0)vanishObserver(null);}
+  else if(G.events.silhouetteT<=0)vanishObserver(null);
+  if(G.silhouette){G.events.obsBreathT=(G.events.obsBreathT||0)-dt;
+   if(G.events.obsBreathT<=0){G.events.obsBreathT=rand(4.5,7);
+    playSample("breath",0.22,{dur:2.2,pos:[-3.55,1.6,4.6],ref:1.3});}}}
  if(G.day===3&&G.phase==="serve"&&!G.silhouette&&
     G.events.observerCount<3&&G.events.serveT>G.events.observerAt&&
-    !lookingAt(-3.4,6.2,0.7)){
+    !lookingAt(-3.55,4.92,0.7)){
   spawnSilhouette();G.events.observerAt=G.events.serveT+rand(55,85);}
  /* stalker no booth (dia 4): aparece quando o booth do fundo libera */
  if(G.events.boothStalkerPending&&G.phase==="serve"&&boothFree(0)&&!G.boothStalker){
@@ -6064,7 +6824,7 @@ function update(dt,t){
  }else{
   movePlayer(dt);
   if(!G.boothMoment&&!G.player.lying)
-   G.player.eye=lerp(G.player.eye,G.crouch?1.02:1.65,Math.min(1,dt*7));
+   G.player.eye=lerp(G.player.eye,(G.d6&&G.d6.hidden)?1.52:G.crouch?1.02:1.65,Math.min(1,dt*7));
   var bobY=G.player.lying?0:Math.sin(G.bobT)*0.028;
   if(G.d6&&G.d6.cutCam){
    var cc=G.d6.cutCam;
@@ -6402,7 +7162,7 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
  finalBody=buildPerson(FINAL_LOOK);finalBody.visible=false;scene.add(finalBody);
  handProp=buildLongHand();feetProp=buildFeetProp();
  buildSixthProps();buildBatteries();
- buildFX();thirdBody=buildThirdForm();policeBody=buildPolice();
+ buildFX();thirdBody=buildThirdForm();giantHand=buildGiantHand();policeBody=buildPolice();
  cutLight=new THREE.PointLight(0x9fc4e8,0,9,1.6);
  cutLight.position.set(1.6,2.6,1.5);scene.add(cutLight);
  buildFireProps();resetDay6();
@@ -6411,7 +7171,8 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
   "decal_blood_splatter_floor","decal_blood_splatter_drips_wall",
   "decal_blood_handprint_wall","decal_blood_drag_smear_floor",
   "decal_blood_drop_trail_floor"].map(loadGoreModel)).then(function(){
-  buildMaze();buildMazeViewmodel();resetDay6();});
+  if(!mazeBuilt){buildMaze();buildMazeViewmodel();}
+  resetDay6();});
  /* bilhetes físicos */
  function noteProp(x,y,z,ry){var m=box(0.2,0.015,0.28,MAT.paper,x,y,z,ry);return m;}
  noteProps.casa=noteProp(hx(-2.0),0.56,hz(-2.42),0.4);
@@ -6422,7 +7183,7 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
  applyFx();applyQuality();syncOptionsUI();
  /* hook de teste (sonda): estado, teleporte, spawn e sustos sob demanda */
  window.__ultimoPedidoTest={
-  state:function(){return{phase:G.phase,day:G.day,money:G.money,spawned:G.spawned,
+  state:function(){return{phase:G.phase,day:G.day,uiOpen:G.uiOpen,paused:G.paused,keys:Object.keys(G.keys).filter(function(k){return G.keys[k];}),money:G.money,spawned:G.spawned,
    resolved:G.resolved,handCup:G.handCup,tray:!!G.tray,trayState:G.trayState,
    trayCups:G.trayCups.map(function(e){return e.id+(e.full?"":"(vazia)");}),
    machineCup:G.machineCup,cupStock:G.cupStock,dirtyCups:G.dirtyCups,
@@ -6448,7 +7209,7 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
    cuts:countAnswers("cut"),knowsTruth:G.knowsTruth,secretReady:secretReady(),
    journal:G.journal.slice(),journalOtherHand:G.journalOtherHand,
    battery:Math.round(G.battery),caffeine:G.caffeine,tired:Math.round(G.tired),
-   crouch:G.crouch,doorLocked:G.doorLocked,sixth:G.sixth,
+   crouch:G.crouch,doorLocked:G.doorLocked,sixth:G.sixth,ownedLighter:!!G.ownedLighter,hidden:!!(G.d6&&G.d6.hidden),sawHide:!!(G.d6&&G.d6.sawHide),sees:!!(G.d6&&G.d6.sees),bathDoorOpen:!!(G.d6&&G.d6.bathDoorOpen),fireT:G.d6?+G.d6.fireT.toFixed(1):null,ceilingFell:!!(G.d6&&G.d6.ceilingFell),facade:!!(mazeItems.facade&&mazeItems.facade.visible),hand:!!(giantHand&&giantHand.visible),monster:thirdBody?{x:+thirdBody.position.x.toFixed(2),z:+thirdBody.position.z.toFixed(2),ry:+thirdBody.rotation.y.toFixed(2),visible:thirdBody.visible}:null,stalkerHeadY:(function(){if(!stalker)return null;var v=new THREE.Vector3();stalker.userData.headG.getWorldPosition(v);return +v.y.toFixed(2);})(),muzzle:!!(policeBody&&policeBody.userData.muzzle&&policeBody.userData.muzzle.visible),
    d6:{stage:G.d6?G.d6.stage:null,bathT:G.d6?+G.d6.bathT.toFixed(2):null,
     cut:G.d6&&G.d6.cut?G.d6.cut.name:null,
     cutT:G.d6&&G.d6.cut?+G.d6.cut.t.toFixed(2):null,
@@ -6523,6 +7284,32 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
   boothMoment:function(){return startBoothMoment(true);},
   almeida:function(){var c=G.customers.filter(function(x){return x.def.almeida;})[0];
    if(!c)return null;almeidaTalk(c,0);return{n:c.def.n,booth:c.booth,state:c.state};},
+  showStalker:function(x,z,ry,pose){if(stalker){stalker.visible=true;
+    stalker.position.set(x===undefined?-1.5:x,0,z===undefined?0.8:z);
+    stalker.rotation.y=ry===undefined?Math.PI:ry;
+    if(pose==="crouch")poseStalkerCrouch(stalker,0);
+    else if(pose==="sit")poseStalkerSit(stalker,0);
+    else poseStalkerStand(stalker,0);}
+   return!!(stalker&&stalker.visible);},
+  hide:function(i){var lk=(mazeItems.lockers||[])[i||0];
+   if(lk)hideInLocker(lk);return!!(G.d6&&G.d6.hidden);},
+  unhide:function(){exitLocker();return!(G.d6&&G.d6.hidden);},
+  chase:function(lx,lz){G.d6.monsterState="chase";G.d6.loseT=0;
+   G.d6.lastKnown=[lx===undefined?G.player.x:lx,lz===undefined?G.player.z:lz];
+   G.d6.pathT=0;return G.d6.monsterState;},
+  monsterTo:function(x,z,ry){if(thirdBody){thirdBody.visible=true;
+    thirdBody.position.set(x,0,z);if(ry!==undefined)thirdBody.rotation.y=ry;}
+   return monsterSeesPlayer();},
+  policeAim:function(x,z,ry,flash){if(policeBody){policeBody.visible=true;
+    policeBody.position.set(x===undefined?2.15:x,0,z===undefined?5.5:z);
+    policeBody.rotation.y=ry===undefined?Math.PI:ry;
+    posePoliceAim(policeBody,0);if(flash)flashGun(policeBody);}
+   return!!(policeBody&&policeBody.visible);},
+  showHand:function(x,y,z,ry,sc){if(giantHand){giantHand.visible=true;
+    giantHand.position.set(x||0,y===undefined?1.3:y,z||0);
+    giantHand.rotation.set(0.3,ry||0,0.15);
+    giantHand.scale.setScalar(sc||1.1);poseGiantHand(1.2,0.35);}
+   return!!(giantHand&&giantHand.visible);},
   observer:function(){spawnSilhouette();
    return{visible:!!G.silhouette,count:G.events.observerCount};},
   sixth:function(){startDay(6);return G.day;},
@@ -6589,6 +7376,9 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
   startServe:function(day){
    clearCustomerVisuals();
    G.day=day||1;G.phase="serve";G.orders=[];G.spawned=0;G.resolved=0;
+   G.ended=false;G.paused=false;showScreen(null);
+   $("hud").style.display="block";$("touch").style.display="block";
+   $("btnPause").style.display="flex";fadeTo(0,150);setBlur(0);setBloodFx(0);setSmokeFx(0);
    G.handCup=null;G.trayCups=[];G.trayState=G.tray?"counter":"none";
    G.machineCup=null;G.cupStock=8;G.dirtyCups=0;clearDropped();syncCupPile();
    G.events=initEvents(G.day);G.boothStalker=false;G.boothMoment=null;
@@ -6599,7 +7389,7 @@ Promise.all(MODEL_NAMES.map(loadModel)).then(function(){
    ceilLights.forEach(function(L){L.intensity=14;});counterLight.intensity=7;
    ambient.intensity=0.5;
    if(finalBody)finalBody.visible=false;
-   if(observerBody)observerBody.visible=false;G.silhouette=null;
+   if(observerBody)observerBody.visible=false;G.silhouette=null;observerLight.intensity=0;observerCold.intensity=0;
    if(handProp)handProp.visible=false;
    if(feetProp)feetProp.visible=false;
    if(keyProp)keyProp.visible=false;
